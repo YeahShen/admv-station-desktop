@@ -36,7 +36,7 @@ export type AppConfig = {
 
 export type AppConfigFlatten = Flatten<AppConfig>;
 
-export type AppConfigFlattenKeys = keyof AppConfigFlatten;
+export type AppConfigKeys = keyof AppConfigFlatten;
 
 export type SetAbleAppConfig = Pick<AppConfig, 'colorMode' | 'hideHomeWindowOrExit' | 'login'>;
 
