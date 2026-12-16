@@ -1,0 +1,23 @@
+{
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": {
+    // ---- 模块系统：由 Vite/electron-vite 打包，允许无扩展名的相对导入 ----
+    "module": "preserve",
+    "moduleResolution": "bundler",
+    // ---- 构建：可被根 tsconfig 项目引用，支持 tsc -b 增量构建 ----
+    "composite": true,
+    // 没有 noEmit 时 tsc -b 会把 js/d.ts 直接吐到 src/ 里（污染源码目录，且与 exports 指向的 .ts 重复）。
+    "noEmit": true,
+
+    // ---- 在 strict 之上再收紧 ----
+    "noUncheckedIndexedAccess": true,
+    "noImplicitOverride": true,
+    "noFallthroughCasesInSwitch": true,
+    "noUnusedLocals": true,
+    "noUnusedParameters": true,
+    "allowUnreachableCode": false,
+    "forceConsistentCasingInFileNames": true
+  },
+  "include": ["src/**/*.ts"],
+  "exclude": ["dist", "node_modules"]
+}

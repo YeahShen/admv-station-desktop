@@ -1,0 +1,24 @@
+{
+  "name": "@admv-station/main",
+  "version": "1.0.0",
+  "description": "",
+  "main": "./out/main/main.js",
+  "scripts": {
+    "dev": "node ./scripts/fix-low-integrity.mjs && cross-env NODE_ENV=development electron-vite dev",
+    "clean": "node --eval \"for (const p of ['out','dist']) require('node:fs').rmSync(p,{recursive:true,force:true})\""
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "module",
+  "devDependencies": {
+    "@admv-station/shared": "workspace:*",
+    "@admv-station/shared-types": "workspace:*",
+    "cross-env": "^10.1.0",
+    "electron": "45.7.0",
+    "electron-builder": "^26.18.0",
+    "electron-vite": "^6.0.0",
+    "unplugin-auto-import": "^21.1.0",
+    "vite": "^8.4.3"
+  }
+}

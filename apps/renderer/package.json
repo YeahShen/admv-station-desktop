@@ -1,0 +1,20 @@
+{
+  "name": "@admv-station/renderer",
+  "version": "0.0.0",
+  "description": "ADMV Station 渲染进程（Electron Renderer）",
+  "private": true,
+  "type": "module",
+  "license": "ISC",
+  "scripts": {
+    "dev": "node src/index.js",
+    "start": "node src/index.js",
+    "test": "node --test"
+  },
+  "dependencies": {
+    "@admv-station/shared": "workspace:*",
+    "@admv-station/shared-types": "workspace:*"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}

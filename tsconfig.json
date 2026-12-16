@@ -1,0 +1,11 @@
+{
+  "files": [],
+  "references": [
+    { "path": "./apps/shared" },
+    { "path": "./apps/shared-types" },
+    // { "path": "./apps/renderer-process" },
+    { "path": "./apps/main" },
+    // { "path": "./apps/main-process/src/preload" },
+    { "path": "./tsconfig.eslint.json" }
+  ]
+}

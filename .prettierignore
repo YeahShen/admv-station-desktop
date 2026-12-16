@@ -1,0 +1,25 @@
+# 依赖
+node_modules
+pnpm-lock.yaml
+package-lock.json
+yarn.lock
+
+# 构建产物
+dist
+build
+out
+coverage
+.nuxt
+.next
+.output
+auto-imports.d.ts
+components.d.ts
+
+# 静态资源与杂项
+public
+*.min.js
+*.min.css
+*.svg
+*.ico
+.env*
+CHANGELOG.md

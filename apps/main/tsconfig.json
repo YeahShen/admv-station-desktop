@@ -1,0 +1,14 @@
+{
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": {
+    // 打包交给 electron-vite，tsc 不产出文件；buildinfo 放进缓存目录，避免在 src/ 旁边生成 .js。
+    "noEmit": true,
+    "tsBuildInfoFile": "../../node_modules/.cache/tsconfig-main/tsconfig.tsbuildinfo",
+    "module": "esnext",
+    "moduleResolution": "bundler"
+  },
+  // src/preload 有自己的 tsconfig（运行环境需要 DOM lib），这里排除，
+  // 否则同一份文件会同时属于两个项目、被重复编译。
+  "include": ["./**/*.ts"],
+  "exclude": ["src/preload", "node_modules", "out"]
+}

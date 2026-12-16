@@ -1,0 +1,9 @@
+{
+  "globals": {
+    "BrowserWindow": "readonly",
+    "HANDLE_EVENT": "readonly",
+    "ON_EVENT": "readonly",
+    "SEND_EVENT": "readonly",
+    "ipcMain": "readonly"
+  }
+}

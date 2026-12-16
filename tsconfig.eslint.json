@@ -1,0 +1,10 @@
+{
+  // 只用于类型检查：把中间产物写进 node_modules/.cache，避免在仓库根目录生成 eslint.config.js / .d.ts。
+  "extends": "./tsconfig.base.json",
+  "compilerOptions": {
+    "composite": true,
+    "outDir": "./node_modules/.cache/tsconfig-eslint",
+    "tsBuildInfoFile": "./node_modules/.cache/tsconfig-eslint/.tsbuildinfo"
+  },
+  "include": ["./eslint.config.ts"]
+}

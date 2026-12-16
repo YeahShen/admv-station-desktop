@@ -1,0 +1,14 @@
+node_modules/
+.electron-dist/
+dist/
+coverage/
+*.log
+.env
+.env.local
+.DS_Store
+.idea/
+.vscode/
+out/
+.output/
+.nuxt/
+dist/
