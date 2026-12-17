@@ -10,10 +10,10 @@ export function initAppConfig() {
   store = new Store<AppConfig>({ name: 'amy-setting', schema });
 }
 
-export function getRuntimeConfig<T extends AppConfigKeys>(key: T) {
+export function getAppConfig<T extends AppConfigKeys>(key: T) {
   return store!.get(key as any) as AppConfigFlatten[T];
 }
 
-export function setRuntimeConfig<T extends AppConfigKeys>(key: T, value: AppConfigFlatten[T]) {
+export function setAppConfig<T extends AppConfigKeys>(key: T, value: AppConfigFlatten[T]) {
   store!.set(key as any, value as any);
 }

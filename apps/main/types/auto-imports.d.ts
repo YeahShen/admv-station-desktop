@@ -8,9 +8,46 @@
 // biome-ignore lint: disable
 export {}
 declare global {
+  const BASE_URL_PATH: typeof import('../src/utils/constants').BASE_URL_PATH
   const BrowserWindow: typeof import('electron').BrowserWindow
   const HANDLE_EVENT: typeof import('@admv-station/shared-types').HANDLE_EVENT
+  const HOME_WINDOW_BASE_SIZE: typeof import('../src/utils/constants').HOME_WINDOW_BASE_SIZE
   const ON_EVENT: typeof import('@admv-station/shared-types').ON_EVENT
   const SEND_EVENT: typeof import('@admv-station/shared-types').SEND_EVENT
+  const applyUserDataDir: typeof import('../src/service/user-data').applyUserDataDir
+  const buildWindowUrl: typeof import('../src/utils/window').buildWindowUrl
+  const createFloatWindow: typeof import('../src/window/float-window').createFloatWindow
+  const createFrameWindow: typeof import('../src/utils/window').createFrameWindow
+  const createLoginWindow: typeof import('../src/window/login-window').createLoginWindow
+  const createMainWindow: typeof import('../src/window/main-window').createMainWindow
+  const debouncedStorePositions: typeof import('../src/window/float-window').debouncedStorePositions
+  const fileChunk: typeof import('../src/utils/file').fileChunk
+  const fileStat: typeof import('../src/utils/file').fileStat
+  const getAppConfig: typeof import('../src/service/app-config/index').getAppConfig
+  const getClientId: typeof import('../src/service/identity').getClientId
+  const getColorModel: typeof import('../src/service/color-mode').getColorModel
+  const getDB: typeof import('../src/utils/sqlite-db').getDB
+  const getDefaultConfig: typeof import('../src/service/app-config/detault').getDefaultConfig
+  const getFileSize: typeof import('../src/utils/file').getFileSize
+  const getFileTotalChunks: typeof import('../src/utils/file').getFileTotalChunks
+  const getFloatWindow: typeof import('../src/window/float-window').getFloatWindow
+  const getLoginWindow: typeof import('../src/window/login-window').getLoginWindow
+  const getMainWindow: typeof import('../src/window/main-window').getMainWindow
+  const getRendererDirPath: typeof import('../src/utils/resource-path').getRendererDirPath
+  const getRuntimeConfig: typeof import('../src/service/app-config/index').getRuntimeConfig
+  const getScriptDirPath: typeof import('../src/utils/resource-path').getScriptDirPath
+  const getUserDataDir: typeof import('../src/service/user-data').getUserDataDir
+  const initAppConfig: typeof import('../src/service/app-config/index').initAppConfig
+  const initColorMode: typeof import('../src/service/color-mode').initColorMode
+  const initDB: typeof import('../src/utils/sqlite-db').initDB
   const ipcMain: typeof import('electron').ipcMain
+  const isDark: typeof import('../src/service/color-mode').isDark
+  const isfloatWinHidden: typeof import('../src/window/float-window').isfloatWinHidden
+  const loadFunction: typeof import('../src/utils/function-loader').loadFunction
+  const setAppConfig: typeof import('../src/service/app-config/index').setAppConfig
+  const setClientId: typeof import('../src/service/identity').setClientId
+  const setRuntimeConfig: typeof import('../src/service/app-config/index').setRuntimeConfig
+  const setupSingleInstance: typeof import('../src/service/single-instance').setupSingleInstance
+  const storePositions: typeof import('../src/window/float-window').storePositions
+  const windowArgs: typeof import('../src/utils/window').windowArgs
 }

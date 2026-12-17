@@ -4,24 +4,6 @@ import { loadEnv, type ConfigEnv, type PluginOption } from 'vite';
 import autoImport from 'unplugin-auto-import/vite';
 import fs from 'node:fs';
 
-// Electron 可执行文件若仍带 Low 完整性标签（DSH 沙箱遗留），
-// fix-low-integrity.mjs 会在工作区根目录生成 Medium 副本 `.electron-dist`，
-// 这里在校验版本一致后让 electron-vite 使用该副本启动。
-const electronPkg = JSON.parse(
-  fs.readFileSync(resolve('node_modules/electron/package.json'), 'utf8'),
-);
-const fallbackElectronDist = resolve(process.cwd(), '..', '..', '.electron-dist');
-const fallbackElectronExe = resolve(fallbackElectronDist, 'electron.exe');
-const fallbackVersionFile = resolve(fallbackElectronDist, 'version');
-if (
-  !process.env.ELECTRON_EXEC_PATH &&
-  fs.existsSync(fallbackElectronExe) &&
-  fs.existsSync(fallbackVersionFile) &&
-  fs.readFileSync(fallbackVersionFile, 'utf8').trim() === electronPkg.version
-) {
-  process.env.ELECTRON_EXEC_PATH = fallbackElectronExe;
-}
-
 export default ({ mode }: ConfigEnv) => {
   const props = loadEnv(mode, resolve(process.cwd(), '..', '..'), 'ADMV_');
 
@@ -48,14 +30,15 @@ export default ({ mode }: ConfigEnv) => {
             },
           ],
           packagePresets: [],
+          // 末尾的 `/**` 让 unplugin-auto-import 递归扫描子目录，
+          // 不带 `/**` 时只会扫描该目录下的顶层文件。
           dirs: [
-            './src/utils',
-            './src/windows',
-            './src/service',
-            './src/ipc-event',
-            './src/updater',
-            './src/app',
-            './src/windows',
+            './src/utils/**',
+            './src/window/**',
+            './src/service/**',
+            './src/ipc-event/**',
+            './src/updater/**',
+            './src/app/**',
           ],
           dts: 'types/auto-imports.d.ts',
           eslintrc: {
