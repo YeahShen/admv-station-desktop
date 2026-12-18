@@ -1,0 +1,30 @@
+/* 定义全新的 primary 颜色，需包含所有色阶。
+   static 不可省：普通 @theme 只产出「被工具类用到」的色阶，
+   而这批变量是给 main.css 的 var() 引用的，没有工具类引用就会被裁掉。 */
+@theme static {
+  --color-primary-50: #fdfce9;
+  --color-primary-100: #fbf7c6;
+  --color-primary-200: #f8ed90;
+  --color-primary-300: #f5e169;
+  --color-primary-400: #eec821;
+  --color-primary-500: #deb014;
+  --color-primary-600: #c0890e;
+  --color-primary-700: #99630f;
+  --color-primary-800: #7f4e14;
+  --color-primary-900: #6c4117;
+  --color-primary-950: #3f2109;
+}
+
+@utility drag {
+  -webkit-app-region: drag;
+}
+
+@utility no-drag {
+  -webkit-app-region: no-drag;
+}
+
+@layer base {
+  html {
+    font-size: 16px;
+  }
+}

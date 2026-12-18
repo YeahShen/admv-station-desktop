@@ -17,7 +17,7 @@ declare global {
   const Task: typeof import('../src/service/upload/task').Task
   const UPLOAD_CHUNK_SIZE: typeof import('../src/utils/constants').UPLOAD_CHUNK_SIZE
   const UploadManager: typeof import('../src/service/upload/manager').UploadManager
-  const applyUserDataDir: typeof import('../src/service/user-data').applyUserDataDir
+  const applyUserDataDir: typeof import('../src/service/userData').applyUserDataDir
   const buildWindowUrl: typeof import('../src/utils/window').buildWindowUrl
   const checkForUpdates: typeof import('../src/service/updater').checkForUpdates
   const configureAuth: typeof import('../src/service/auth').configureAuth
@@ -29,14 +29,14 @@ declare global {
   const createUploadApi: typeof import('../src/service/upload/api').createUploadApi
   const debouncedStorePositions: typeof import('../src/window/float-window').debouncedStorePositions
   const deleteTask: typeof import('../src/service/upload/record').deleteTask
-  const disconnectLongConnector: typeof import('../src/service/long-connector').disconnectLongConnector
+  const disconnectLongConnector: typeof import('../src/service/longConnector').disconnectLongConnector
   const fileChunk: typeof import('../src/utils/file').fileChunk
   const fileStat: typeof import('../src/utils/file').fileStat
-  const fullScreen: typeof import('../src/utils/full-screen').fullScreen
+  const fullScreen: typeof import('../src/utils/fullScreen').fullScreen
   const getAppConfig: typeof import('../src/service/app-config/index').getAppConfig
   const getClientId: typeof import('../src/service/identity').getClientId
-  const getColorModel: typeof import('../src/service/color-mode').getColorModel
-  const getDB: typeof import('../src/utils/sqlite-db').getDB
+  const getColorModel: typeof import('../src/service/colorMode').getColorModel
+  const getDB: typeof import('../src/utils/sqliteDb').getDB
   const getDefaultConfig: typeof import('../src/service/app-config/detault').getDefaultConfig
   const getDefaultUploadApi: typeof import('../src/service/upload/api').getDefaultUploadApi
   const getFileSize: typeof import('../src/utils/file').getFileSize
@@ -45,27 +45,27 @@ declare global {
   const getFloatWindow: typeof import('../src/window/float-window').getFloatWindow
   const getLoginWindow: typeof import('../src/window/login-window').getLoginWindow
   const getMainWindow: typeof import('../src/window/main-window').getMainWindow
-  const getRendererDirPath: typeof import('../src/utils/resource-path').getRendererDirPath
+  const getRendererDirPath: typeof import('../src/utils/resourcePath').getRendererDirPath
   const getRuntimeConfig: typeof import('../src/service/app-config/index').getRuntimeConfig
-  const getScriptDirPath: typeof import('../src/utils/resource-path').getScriptDirPath
+  const getScriptDirPath: typeof import('../src/utils/resourcePath').getScriptDirPath
   const getUpdateState: typeof import('../src/service/updater').getUpdateState
   const getUploadTask: typeof import('../src/service/upload/record').getUploadTask
-  const getUserDataDir: typeof import('../src/service/user-data').getUserDataDir
+  const getUserDataDir: typeof import('../src/service/userData').getUserDataDir
   const initAppConfig: typeof import('../src/service/app-config/index').initAppConfig
   const initAppServer: typeof import('../src/service/server/index').initAppServer
   const initAutoUpdater: typeof import('../src/service/updater').initAutoUpdater
-  const initColorMode: typeof import('../src/service/color-mode').initColorMode
-  const initDB: typeof import('../src/utils/sqlite-db').initDB
-  const initLongConnector: typeof import('../src/service/long-connector').initLongConnector
+  const initColorMode: typeof import('../src/service/colorMode').initColorMode
+  const initDB: typeof import('../src/utils/sqliteDb').initDB
+  const initLongConnector: typeof import('../src/service/longConnector').initLongConnector
   const insertTask: typeof import('../src/service/upload/record').insertTask
   const installUpdate: typeof import('../src/service/updater').installUpdate
   const ipcMain: typeof import('electron').ipcMain
   const isAppQuitting: typeof import('../src/service/tray').isAppQuitting
-  const isDark: typeof import('../src/service/color-mode').isDark
+  const isDark: typeof import('../src/service/colorMode').isDark
   const isPathExists: typeof import('../src/service/server/send/send.utils').isPathExists
   const isPathHidden: typeof import('../src/service/server/send/send.utils').isPathHidden
   const isfloatWinHidden: typeof import('../src/window/float-window').isfloatWinHidden
-  const loadFunction: typeof import('../src/utils/function-loader').loadFunction
+  const loadFunction: typeof import('../src/utils/functionLoader').loadFunction
   const quitApp: typeof import('../src/service/tray').quitApp
   const registerUpdaterIpc: typeof import('../src/service/updater').registerUpdaterIpc
   const router: typeof import('../src/service/server/receive').router
@@ -74,7 +74,7 @@ declare global {
   const setAppConfig: typeof import('../src/service/app-config/index').setAppConfig
   const setClientId: typeof import('../src/service/identity').setClientId
   const setRuntimeConfig: typeof import('../src/service/app-config/index').setRuntimeConfig
-  const setupSingleInstance: typeof import('../src/service/single-instance').setupSingleInstance
+  const setupSingleInstance: typeof import('../src/service/singleInstance').setupSingleInstance
   const storePositions: typeof import('../src/window/float-window').storePositions
   const updateTask: typeof import('../src/service/upload/record').updateTask
   const windowArgs: typeof import('../src/utils/window').windowArgs

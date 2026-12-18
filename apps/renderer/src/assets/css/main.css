@@ -1,0 +1,71 @@
+@import 'tailwindcss';
+@import '@nuxt/ui';
+@import './themes.css';
+@import 'component.css';
+/*
+  reset.css 必须归进 base 层。
+  未分层的普通声明在 CSS 级联里优先于所有 @layer（含 Tailwind 的 utilities），
+  reset 里的 button { color: inherit } 会盖掉 UButton 的 text-inverted，
+  按钮文字就变成从 body 继承的 --ui-text（看起来是黑色）。
+  放进 base 后它只负责重置，utility 仍然能覆盖它。
+*/
+@import './reset.css' layer(base);
+
+:root {
+  --sidebar-width: 60px;
+  --navbar-height: 50px;
+
+  /* 亮色模式下，将 primary 色设为 brand-500。
+     UButton 等组件的 primary 工具类最终编译成 var(--ui-primary)，
+     所以覆盖这一个变量即可改掉所有主色。 */
+  --ui-primary: var(--color-primary-500);
+  --ui-bg: #fff;
+  --ui-scrollbar-muted: rgba(100, 100, 100, 0.1);
+  --ui-scrollbar-toned: rgba(0, 0, 0, 0.45);
+
+  /* 遮罩（UModal / UDrawer 打开时压住整窗的那层）。
+     Nuxt UI 默认是 bg-elevated/75，而 --ui-bg-elevated 取 neutral-100/800；
+     Nuxt UI 的 neutral 是 slate（冷蓝），亮色下会得到「75% 的浅蓝白」——
+     打开抽屉时整屏被提亮发蓝，白色面板反而和背景糊成一片，和暖黄主色也不在一个调上。
+     这里换成中性偏暖的墨色：亮色下真正把工作区压暗，桌面端才有「这块区域已经失效」的模态感。 */
+  --ui-scrim: color-mix(in srgb, #211a13 42%, transparent);
+}
+
+.dark {
+  /* 暗色模式下，将 primary 色设为 brand-400（通常更亮） */
+  --ui-primary: var(--color-primary-400);
+  --ui-bg: #0e0e11;
+  --ui-scrollbar-muted: rgba(150, 150, 150, 0.1);
+  --ui-scrollbar-toned: rgba(255, 255, 255, 0.45);
+
+  /* 暗色不把工作区继续压黑：抽屉底色 #0e0e11 比外壳 #18181b 还深，
+     遮罩再往下压，抽屉就会和背景连成一片，只剩一条 1px 描边能看。
+     所以这里用比底色略亮的暖炭灰当「雾」，让工作区退到暖灰里，抽屉保持最深的那块。 */
+  --ui-scrim: color-mix(in srgb, #332c25 45%, transparent);
+}
+
+/*
+  遮罩统一走 --ui-scrim。
+  Drawer / Modal 的遮罩都带 data-slot="overlay"，背景来自主题里的工具类
+  （bg-elevated/75）——它在 Tailwind 的 @layer utilities 里。
+  这条规则故意不分层：按本文件开头的说明，无 layer 的声明优先于 utilities，
+  所以不需要 !important 也能盖掉主题默认值，且所有弹层一次生效。
+  升级 Nuxt UI 后如果遮罩又变回蓝白，先确认这个属性名还在（Drawer.vue / Modal.vue）。
+*/
+[data-slot='overlay'] {
+  background-color: var(--ui-scrim);
+}
+
+@font-face {
+  font-family: 'Orbitron';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url(/fonts/Orbitron.woff2) format('woff2');
+}
+
+img {
+  -webkit-user-drag: none; /* Chrome / Safari / Edge 有效 */
+  user-select: none; /* 防止选中后拖动 */
+  -webkit-user-select: none;
+}

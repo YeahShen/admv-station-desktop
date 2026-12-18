@@ -1,6 +1,6 @@
 import { isUploadStatus, type UploadTaskOptions } from '@admv-station/shared-types';
 import { UPLOAD_CHUNK_SIZE } from '../../utils/constants';
-import { getDB } from '../../utils/sqlite-db';
+import { getDB } from '../../utils/sqliteDb';
 
 type UpdatableTaskOptions = Pick<
   UploadTaskOptions,

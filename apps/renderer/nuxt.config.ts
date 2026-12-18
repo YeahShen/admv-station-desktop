@@ -11,5 +11,71 @@ const videoJsElements = new Set([
 ]);
 
 export default defineNuxtConfig({
+  compatibilityDate: '2025-07-15',
+
   modules: ['@nuxt/eslint', '@pinia/nuxt', '@nuxt/icon', '@nuxt/ui'],
+
+  devServer: {
+    port: Number(process.env.ADMV_PORT),
+  },
+
+  srcDir: 'src',
+
+  app: {
+    head: {
+      htmlAttrs: {
+        lang: 'zh-CN',
+      },
+      bodyAttrs: {
+        // 带空格的字体名要加引号；PingFangSC 在 Windows 上装不到，必须补 CJK 回退字体
+        style:
+          "font-family: 'PingFang SC', 'HarmonyOS Sans SC', 'Microsoft YaHei', 'Noto Sans CJK SC', system-ui, sans-serif;",
+      },
+      script: [{ src: '/script/felectron.js', type: 'text/javascript' }],
+    },
+    pageTransition: { name: 'page', mode: 'out-in' },
+  },
+
+  runtimeConfig: {
+    baseURL: process.env.ADMV_BASE_URL,
+    public: {
+      tokenStartWith: process.env.ADMV_TOKEN_START_WITH,
+      authHeader: process.env.ADMV_AUTH_HEADER,
+      colorModelKey: process.env.ADMV_COLOR_MODEL_KEY,
+      rsaKey: process.env.ADMV_RSA_KEY,
+      // 建大文件上传任务时必须声明分片大小，而真正切片的是主进程（ipc-event/upload.ts 会用它覆盖
+      // 渲染层传的值）。两边必须是同一个数字，否则服务端按声明的大小校验每一片会直接 400
+      uploadChunkSize: Number(process.env.ADMV_FILE_UPLOAD_CHUNK_SIZE),
+    },
+  },
+
+  nitro: {
+    compressPublicAssets: {
+      gzip: false,
+      brotli: true,
+    },
+  },
+
+  css: ['~/assets/css/main.css'],
+
+  vue: {
+    compilerOptions: {
+      isCustomElement: (tag) => videoJsElements.has(tag),
+    },
+  },
+
+  icon: {
+    componentName: 'NuxtIcon',
+    customCollections: [
+      {
+        prefix: 'amy',
+        dir: 'src/assets/icons',
+      },
+    ],
+  },
+
+  ui: {
+    colorMode: false,
+    fonts: false,
+  },
 });
