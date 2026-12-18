@@ -4,6 +4,7 @@ function checkFullScreen(koffiPath) {
   const koffi = require(koffiPath)
 
   const user32 = koffi.load('user32.dll')
+  const shell32 = koffi.load('shell32.dll')
 
   const QUERY_USER_NOTIFICATION_STATE = koffi.out(
     koffi.pointer('QUERY_USER_NOTIFICATION_STATE', 'int')

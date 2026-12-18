@@ -1,4 +1,39 @@
 {
   "extends": "../../../../tsconfig.base.json",
-  "compilerOptions": {}
+  "compilerOptions": {
+    // ---- 运行环境 ----
+    // preload 能访问渲染进程的 DOM（window / document），同时保留 Electron 暴露的 Node 能力，
+    // 所以在 @tsconfig/node24 的 ES2024 之外补上 DOM；类型仍是 Node 的（process、node:* 模块）。
+    "lib": ["es2024", "dom", "dom.iterable"],
+    // electron-vite/node：为 ?asset / ?modulePath / ?nodeWorker 等后缀导入和 import.meta.env 提供声明。
+    "types": ["node", "electron-vite/node"],
+
+    // ---- 模块系统：交给 Vite / esbuild 打包，按 bundler 规则解析 ----
+    // 允许无扩展名的相对导入，并按 package.json exports 条件解析依赖
+    // （例如 @admv-station/shared 的 exports 直接指向 .ts 源码）。
+    "module": "esnext",
+    "moduleResolution": "bundler",
+
+    // 每个文件都要能独立转译（esbuild / Rollup 的前提）：类型导入必须显式写 import type。
+    "isolatedModules": true,
+    "verbatimModuleSyntax": true,
+    // 即使文件里暂时没有 import / export 也按模块处理，避免被当成全局脚本合并作用域。
+    "moduleDetection": "force",
+
+    // ---- 只做类型检查 ----
+    // 打包由 electron-vite 负责，tsc 不产出文件；buildinfo 放进缓存目录，避免污染 src/。
+    "noEmit": true,
+    "tsBuildInfoFile": "../../../../node_modules/.cache/tsconfig-preload/tsconfig.tsbuildinfo",
+
+    // ---- 在 strict 之上再收紧（与 packages/shared/tsconfig.json 保持一致）----
+    "noUncheckedIndexedAccess": true,
+    "noImplicitOverride": true,
+    "noFallthroughCasesInSwitch": true,
+    "noUnusedLocals": true,
+    "noUnusedParameters": true,
+    "allowUnreachableCode": false,
+    "forceConsistentCasingInFileNames": true
+  },
+  "include": ["./**/*.ts"],
+  "exclude": ["node_modules"]
 }

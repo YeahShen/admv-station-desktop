@@ -1,0 +1,61 @@
+{
+  "skills": {
+    "accessibility": {
+      "commit": "2b817480020ca1457f3c93b3509880f932a3cd01",
+      "computedHash": "325a2c23fc471037f0477759d09634b9d363b4fb9258756c4f3b0d59cb85e66a",
+      "installMode": "copy",
+      "skillPath": "skills/accessibility/SKILL.md",
+      "source": "danielteles/awesome-agent-skills",
+      "sourceType": "github"
+    },
+    "architecture-and-design": {
+      "commit": "2b817480020ca1457f3c93b3509880f932a3cd01",
+      "computedHash": "53a1f96c6657da586c01b8421e32ee2d65979874f6a99401392b672b0127cc29",
+      "installMode": "copy",
+      "skillPath": "skills/architecture-and-design/SKILL.md",
+      "source": "danielteles/awesome-agent-skills",
+      "sourceType": "github"
+    },
+    "core-typescript": {
+      "commit": "2b817480020ca1457f3c93b3509880f932a3cd01",
+      "computedHash": "c79953c37b5b842dd7f801c3a8b22eadf865568a0cf5c537155bde3207ac2ec3",
+      "installMode": "copy",
+      "skillPath": "skills/core-typescript/SKILL.md",
+      "source": "danielteles/awesome-agent-skills",
+      "sourceType": "github"
+    },
+    "frontend-code-review": {
+      "commit": "2b817480020ca1457f3c93b3509880f932a3cd01",
+      "computedHash": "c5b89cd7b0d975770a017e42033fd366dc54db6090a7ca1fb093d9faa99589d7",
+      "installMode": "copy",
+      "skillPath": "skills/frontend-code-review/SKILL.md",
+      "source": "danielteles/awesome-agent-skills",
+      "sourceType": "github"
+    },
+    "test-quality": {
+      "commit": "2b817480020ca1457f3c93b3509880f932a3cd01",
+      "computedHash": "4b3fc07554fc98ef1334a225d409664da31ef2e0db6618c151c1587a17612f06",
+      "installMode": "copy",
+      "skillPath": "skills/test-quality/SKILL.md",
+      "source": "danielteles/awesome-agent-skills",
+      "sourceType": "github"
+    },
+    "vue": {
+      "commit": "2b817480020ca1457f3c93b3509880f932a3cd01",
+      "computedHash": "43da0e99b74d875fd15a791a9cd796e12abd57461f11250835605aa8da7590f6",
+      "installMode": "copy",
+      "skillPath": "skills/vue/SKILL.md",
+      "source": "danielteles/awesome-agent-skills",
+      "sourceType": "github"
+    },
+    "web-performance": {
+      "commit": "2b817480020ca1457f3c93b3509880f932a3cd01",
+      "computedHash": "55f139e8197381451868c4a4d41769b249470e3432bf8d9ae672fd219a954d84",
+      "installMode": "copy",
+      "skillPath": "skills/web-performance/SKILL.md",
+      "source": "danielteles/awesome-agent-skills",
+      "sourceType": "github"
+    }
+  },
+  "version": 2
+}

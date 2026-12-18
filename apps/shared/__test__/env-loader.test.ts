@@ -34,8 +34,9 @@ describe('loadEnv', () => {
     loadEnv();
 
     expect(configMock).toHaveBeenCalledTimes(1);
-    expect(configMock).toHaveBeenCalledWith({
+    expect(configMock).toHaveBeenLastCalledWith({
       path: expectedPaths('development'),
+      quiet: true,
     });
   });
 
@@ -44,8 +45,9 @@ describe('loadEnv', () => {
 
     loadEnv();
 
-    expect(configMock).toHaveBeenCalledWith({
+    expect(configMock).toHaveBeenLastCalledWith({
       path: expectedPaths('production'),
+      quiet: true,
     });
   });
 

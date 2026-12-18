@@ -3,9 +3,9 @@
   "references": [
     { "path": "./apps/shared" },
     { "path": "./apps/shared-types" },
-    // { "path": "./apps/renderer-process" },
+    { "path": "./apps/renderer" },
     { "path": "./apps/main" },
-    // { "path": "./apps/main-process/src/preload" },
+    { "path": "./apps/main/src/preload" }, 
     { "path": "./tsconfig.eslint.json" }
   ]
 }
