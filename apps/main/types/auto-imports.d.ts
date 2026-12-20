@@ -46,7 +46,6 @@ declare global {
   const getLoginWindow: typeof import('../src/window/login-window').getLoginWindow
   const getMainWindow: typeof import('../src/window/main-window').getMainWindow
   const getRendererDirPath: typeof import('../src/utils/resourcePath').getRendererDirPath
-  const getRuntimeConfig: typeof import('../src/service/app-config/index').getRuntimeConfig
   const getScriptDirPath: typeof import('../src/utils/resourcePath').getScriptDirPath
   const getUpdateState: typeof import('../src/service/updater').getUpdateState
   const getUploadTask: typeof import('../src/service/upload/record').getUploadTask
@@ -67,13 +66,14 @@ declare global {
   const isfloatWinHidden: typeof import('../src/window/float-window').isfloatWinHidden
   const loadFunction: typeof import('../src/utils/functionLoader').loadFunction
   const quitApp: typeof import('../src/service/tray').quitApp
+  const registerAppEventHandler: typeof import('../src/service/ipc-handler/app').registerAppEventHandler
   const registerUpdaterIpc: typeof import('../src/service/updater').registerUpdaterIpc
+  const registerUserEventHandler: typeof import('../src/service/ipc-handler/user').registerUserEventHandler
   const router: typeof import('../src/service/server/receive').router
   const send: typeof import('../src/service/server/send/index').send
   const serve: typeof import('../src/service/server/send/serve').serve
   const setAppConfig: typeof import('../src/service/app-config/index').setAppConfig
   const setClientId: typeof import('../src/service/identity').setClientId
-  const setRuntimeConfig: typeof import('../src/service/app-config/index').setRuntimeConfig
   const setupSingleInstance: typeof import('../src/service/singleInstance').setupSingleInstance
   const storePositions: typeof import('../src/window/float-window').storePositions
   const updateTask: typeof import('../src/service/upload/record').updateTask

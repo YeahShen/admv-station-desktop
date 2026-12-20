@@ -90,7 +90,7 @@ function parseJson<T>(body: string): T | null {
 
 /** 运行时配置里的后端地址，保证以 `/` 结尾，便于用 URL 拼接 */
 function resolveBaseUrl() {
-  // const base = getRuntimeConfig('baseUrl.enableUrl')
+  // const base = getAppConfig('baseUrl.enableUrl')
   const base = BASE_URL;
 
   return base.endsWith('/') ? base : `${base}/`;

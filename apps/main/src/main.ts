@@ -13,27 +13,6 @@ enableCompileCache();
 
 applyUserDataDir();
 
-function registerIpcHandlers(): void {
-  ipcMain.handle('app:get-info', () => {
-    return {
-      name: app.getName(),
-      version: app.getVersion(),
-      electron: process.versions.electron,
-      chrome: process.versions.chrome,
-      node: process.versions.node,
-      platform: process.platform,
-      arch: process.arch,
-    };
-  });
-
-  ipcMain.handle('app:ping', () => {
-    return {
-      message: 'pong',
-      timestamp: new Date().toISOString(),
-    };
-  });
-}
-
 const gotTheLock = setupSingleInstance();
 
 app.whenReady().then(async () => {
@@ -60,7 +39,9 @@ app.whenReady().then(async () => {
 
   registerUpdaterIpc();
   initAutoUpdater();
-  registerIpcHandlers();
+
+  registerAppEventHandler();
+  registerUserEventHandler();
 
   if (app.isPackaged) {
     initAppServer();

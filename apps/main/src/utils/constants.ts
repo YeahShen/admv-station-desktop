@@ -1,6 +1,6 @@
 export const HOME_WINDOW_BASE_SIZE = {
-  width: 1280,
-  height: 758,
+  width: 1380,
+  height: 858,
 };
 
 export const BASE_URL_PATH = `http://localhost:${PORT}/`;

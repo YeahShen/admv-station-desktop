@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "JS Reverse MCP",
+    "description": "Connects the js-reverse-mcp browser debugging server (npx js-reverse-mcp@5.0.0) to DSH. The agent gains browser JavaScript reverse-engineering tools for inspecting HTTP and WebSocket traffic, searching script sources, setting breakpoints, stepping through paused code, evaluating scripts, interacting with pages, and taking screenshots. Tool names are mcp__js-reverse__<name> (39 tools in 5.0.0). Requires Node.js 22.12+ and stable Google Chrome; the first start downloads the npm package from the official npm registry and needs network access. By default it launches system Chrome with its own persistent profile and built-in Patchright anti-detection. Debug only pages you are authorized to test. Local file tools are unrestricted unless --allowedRoots is added to args (repeat it per directory); that option also disables file:, view-source:file:, and filesystem:file: pages. Turning this bundle off removes the tools.",
+    "detail": "docs/DETAIL.md"
+  }
+}

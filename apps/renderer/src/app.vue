@@ -4,7 +4,7 @@ onMounted(() => {
     const key = event.key;
 
     if (key === 'F12') {
-      // window.electronAPI.send('app:open-dev-tools');
+      window.electronAPI.send('app:open-dev-tools');
     }
   });
 });

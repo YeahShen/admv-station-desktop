@@ -5,7 +5,7 @@ const router = new Router();
 const upload = multer({ storage: multer.memoryStorage() });
 
 router.post('/recevie/video-info', upload.single('file'), async (ctx) => {
-  if (!getRuntimeConfig('appRunSettings.enableSendVideoInfoApi')) {
+  if (!getAppConfig('appRunSettings.enableSendVideoInfoApi')) {
     ctx.body = `'amy station' send video api is diaable'`;
     return;
   }

@@ -12,7 +12,7 @@ type EslintPlugins = NonNullable<ConfigObject['plugins']>;
 // 下面那个 IIFE 会立即执行，所以这些常量必须声明在它之前（否则触发 TDZ）
 const RENDERER_ROOT = 'apps/renderer';
 const RENDERER_SOURCE_FILES = `${RENDERER_ROOT}/src/**/*.{ts,tsx,vue}`;
-const RENDERER_TS_FILES = `${RENDERER_ROOT}/src/**/*.{ts,tsx}`;
+const RENDERER_TS_FILES = `${RENDERER_ROOT}/{src,server}/**/*.{ts,tsx}`;
 
 export default (async function () {
   const rendererEslintConfig = await makeRendererEslintConfig();
@@ -56,12 +56,14 @@ export default (async function () {
     },
 
     {
-      files: ['apps/main-process/**/*.ts'],
+      files: ['apps/main/**/*.ts'],
       languageOptions: { globals: loadMainProcessAutoImportKey().globals },
     },
 
+    ...rendererEslintConfig,
+
     // 必须放在 rendererEslintConfig 之后：Nuxt 生成的配置里带 files 的块会被加上
-    // `apps/renderer-process/` 前缀（如 `**/*.ts` → 覆盖 src/ 之外的 shared、server 与
+    // `apps/renderer/` 前缀（如 `**/*.ts` → 覆盖 src/ 之外的 shared、server 与
     // 根目录 .ts），并重新套一遍 tseslint 推荐规则，把下面这几条又打开。
     // 按 §5 约定这几条全关，未使用变量交给 tsc 拦。
     {
@@ -74,8 +76,6 @@ export default (async function () {
         'vue/multi-word-component-names': 'off',
       },
     },
-
-    rendererEslintConfig,
 
     {
       files: [RENDERER_TS_FILES],
@@ -111,7 +111,7 @@ export default (async function () {
 
 function loadMainProcessAutoImportKey() {
   return JSON.parse(
-    fs.readFileSync('./apps/main/.eslintrc-auto-import.json', {
+    fs.readFileSync(new URL('./apps/main/.eslintrc-auto-import.json', import.meta.url), {
       encoding: 'utf-8',
     }),
   );

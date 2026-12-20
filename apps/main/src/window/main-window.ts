@@ -6,13 +6,13 @@ export async function createMainWindow() {
   const dark = await isDark();
 
   const win = (mainWindow = createFrameWindow({
-    width: getRuntimeConfig('mainWindowSize.width'),
-    height: getRuntimeConfig('mainWindowSize.height'),
+    width: HOME_WINDOW_BASE_SIZE.width,
+    height: HOME_WINDOW_BASE_SIZE.height,
     minHeight: HOME_WINDOW_BASE_SIZE.height,
     minWidth: HOME_WINDOW_BASE_SIZE.width,
-    resizable: true,
-    fullscreenable: true,
-    maximizable: true,
+    resizable: false,
+    fullscreenable: false,
+    maximizable: false,
     backgroundColor: dark ? '#17181a' : '#fff',
   }));
 
@@ -24,12 +24,6 @@ export async function createMainWindow() {
 
   win.on('close', () => {
     app.quit();
-  });
-
-  win.on('resized', () => {
-    const bounds = win.getBounds();
-    setRuntimeConfig('mainWindowSize.height', bounds.height);
-    setRuntimeConfig('mainWindowSize.width', bounds.width);
   });
 
   // initLongConnector();

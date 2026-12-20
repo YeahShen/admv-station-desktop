@@ -11,8 +11,8 @@ export function createFloatWindow() {
 
   const { width: screenWidth, height: screenHeight } = screen.getPrimaryDisplay().workAreaSize;
 
-  const x = getRuntimeConfig('floatWindowPosition.x') ?? screenWidth * 0.8;
-  const y = getRuntimeConfig('floatWindowPosition.y') ?? screenHeight * 0.1 - 100;
+  const x = getAppConfig('floatWindow.position.x') ?? screenWidth * 0.8;
+  const y = getAppConfig('floatWindow.position.y') ?? screenHeight * 0.1 - 100;
 
   const win = (floatWindow = new BrowserWindow({
     width: 500,
@@ -69,8 +69,8 @@ export function isfloatWinHidden() {
 }
 
 export function storePositions(x: number, y: number) {
-  setRuntimeConfig('floatWindowPosition.x', x);
-  setRuntimeConfig('floatWindowPosition.y', y);
+  setAppConfig('floatWindow.position.x', x);
+  setAppConfig('floatWindow.position.y', y);
 }
 
 export const debouncedStorePositions = debounce((x: number, y: number) => {

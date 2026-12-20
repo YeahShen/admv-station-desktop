@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "JS 逆向调试 MCP",
+    "description": "把 js-reverse-mcp 浏览器调试服务（npx js-reverse-mcp@5.0.0）接入 DSH。接入后可使用面向前端 JavaScript 逆向的浏览器工具：查看 HTTP 与 WebSocket 流量、检索脚本源码、设置断点、单步调试暂停的代码、执行脚本、操作页面和截图。工具名为 mcp__js-reverse__<名称>（5.0.0 共 39 个）。需要 Node.js 22.12+ 和稳定版 Google Chrome；首次启动会从 npm 官方源下载 npm 包，需要联网。默认以自己的持久化配置启动系统 Chrome，并内置基于 Patchright 的反检测。仅调试已获授权的页面。本地文件工具默认不限目录，如需限制可在 args 中追加 --allowedRoots（每个目录重复一次）；启用后也会禁用 file:、view-source:file: 和 filesystem:file: 页面。停用本 bundle 后这些工具随之消失。",
+    "detail": "docs/DETAIL.zh.md"
+  }
+}

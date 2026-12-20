@@ -36,6 +36,7 @@
     "node": ">=20"
   },
   "devDependencies": {
+    "@iconify-json/solar": "^1.2.18",
     "@nuxt/eslint": "^1.17.0"
   }
 }

@@ -1,0 +1,12 @@
+- insert:
+    - id: js-reverse-mcp
+      name: '@deepseek-ai/dsh-mcp-client'
+      config:
+        serverName: js-reverse
+        transport: stdio
+        command: npx
+        args:
+          - '-y'
+          - '--registry=https://registry.npmjs.org'
+          - 'js-reverse-mcp@5.0.0'
+        failOnStartupError: true

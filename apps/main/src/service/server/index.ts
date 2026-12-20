@@ -14,7 +14,7 @@ import bodyParser from 'koa-bodyparser';
 export function initAppServer() {
   const server = new Koa();
 
-  const url = getRuntimeConfig('baseUrl.enableUrl');
+  const url = getAppConfig('baseUrl.enableUrl');
 
   server.use(
     Koa2Connect(
