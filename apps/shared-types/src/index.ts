@@ -4,3 +4,4 @@ export * from './ipc-event';
 export * from './user';
 export * from './updater';
 export * from './upload';
+export * from './entity';

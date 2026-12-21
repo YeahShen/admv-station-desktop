@@ -6,6 +6,10 @@ export interface User {
   nickname?: string;
   avatar?: string;
   password?: string;
+  status?: number;
+  lastLoginAt?: string;
+  createdAt?: string;
+  updatedAt?: string;
 }
 
 export interface UserLoggedCacheItem {

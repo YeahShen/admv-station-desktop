@@ -2,7 +2,9 @@
 
 <template>
   <LayoutMainContainerWithSideMenu>
-    <template #side> xxx </template>
+    <template #side>
+      <ManagerMenu />
+    </template>
 
     <NuxtPage />
   </LayoutMainContainerWithSideMenu>
