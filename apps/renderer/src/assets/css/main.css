@@ -56,6 +56,27 @@
   background-color: var(--ui-scrim);
 }
 
+/*
+  黄色实心主按钮：Nuxt UI 的 solid primary 默认是白字，配黄底对比度不足。
+  这里不放进 layer，直接盖过按钮主题里的工具类，所有主操作共用这一套墨字样式。
+*/
+.av-primary-button {
+  background-color: var(--ui-primary);
+  color: #3f2109;
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--ui-primary) 55%, #000);
+}
+
+.av-primary-button:hover,
+.av-primary-button:active {
+  background-color: color-mix(in srgb, var(--ui-primary) 88%, #000);
+  color: #3f2109;
+}
+
+.av-primary-button:focus-visible {
+  outline: 2px solid color-mix(in srgb, var(--ui-primary) 60%, var(--ui-text-highlighted));
+  outline-offset: 2px;
+}
+
 @font-face {
   font-family: 'Orbitron';
   font-style: normal;
