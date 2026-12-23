@@ -7,8 +7,10 @@ import {
   getVideoMovieErrorMessage,
   updateVideoMovie,
   validateMovieCover,
+  validateMovieVideo,
 } from '~/api/video-movie';
 import { useMovieCoverPicker } from '~/composables/useMovieCoverPicker';
+import { useMovieVideoPicker } from '~/composables/useMovieVideoPicker';
 import {
   NO_MOVIE_COUNTRY_VALUE,
   NO_MOVIE_LANGUAGE_VALUE,
@@ -59,6 +61,8 @@ export function useVideoMovieForm(target: MaybeRefOrGetter<VideoMovieVo | null>)
 
   const { coverFile, coverError, localPreviewUrl, resetCover, clearCoverError, acceptCoverFile } =
     useMovieCoverPicker();
+  const { videoFile, videoError, videoFileName, resetVideo, clearVideoError, acceptVideoFile } =
+    useMovieVideoPicker();
 
   const currentTarget = computed(() => toValue(target));
   const isEditing = computed(() => currentTarget.value !== null);
@@ -82,6 +86,7 @@ export function useVideoMovieForm(target: MaybeRefOrGetter<VideoMovieVo | null>)
     state.actressIds = current?.actresses.map((actress) => actress.id) ?? [];
     submitError.value = '';
     resetCover();
+    resetVideo();
   }
 
   function validate(nextState: Partial<VideoMovieFormState>): FormError[] {
@@ -174,6 +179,22 @@ export function useVideoMovieForm(target: MaybeRefOrGetter<VideoMovieVo | null>)
       return null;
     }
 
+    if (!current) {
+      if (videoError.value) return null;
+
+      const video = videoFile.value;
+      if (!video) {
+        videoError.value = '请选择视频文件';
+        return null;
+      }
+
+      const videoValidation = validateMovieVideo(video);
+      if (videoValidation) {
+        videoError.value = videoValidation;
+        return null;
+      }
+    }
+
     if (file) {
       const validation = validateMovieCover(file);
       if (validation) {
@@ -244,10 +265,15 @@ export function useVideoMovieForm(target: MaybeRefOrGetter<VideoMovieVo | null>)
     previewUrl,
     hasCover,
     drawerTitle,
+    videoFile,
+    videoError,
+    videoFileName,
     resetForm,
     validate,
     acceptCoverFile,
     clearCoverError,
+    acceptVideoFile,
+    clearVideoError,
     submit,
   };
 }

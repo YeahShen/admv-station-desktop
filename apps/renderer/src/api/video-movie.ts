@@ -15,8 +15,28 @@ export const MOVIE_COVER_MAX_BYTES = 5 * 1024 * 1024;
 
 export const MOVIE_COVER_HINT = 'JPG、PNG、GIF、WebP，不超过 5MB';
 
+export const MOVIE_VIDEO_ACCEPT =
+  'video/*,.mp4,.mkv,.mov,.avi,.wmv,.flv,.webm,.m4v,.mpeg,.mpg,.ts,.m2ts,.3gp';
+
+export const MOVIE_VIDEO_HINT = 'MP4、MKV、MOV 等常见视频格式';
+
 const RESOURCE = '/video-movie';
 const ALLOWED_COVER_EXTENSIONS = new Set(['jpg', 'jpeg', 'png', 'gif', 'webp']);
+const ALLOWED_VIDEO_EXTENSIONS = new Set([
+  'mp4',
+  'mkv',
+  'mov',
+  'avi',
+  'wmv',
+  'flv',
+  'webm',
+  'm4v',
+  'mpeg',
+  'mpg',
+  'ts',
+  'm2ts',
+  '3gp',
+]);
 
 /** 与后端 MovieCoverStorage 的校验保持一致，提交前先拦下不合法的文件。 */
 export function validateMovieCover(file: File): string {
@@ -27,6 +47,19 @@ export function validateMovieCover(file: File): string {
   const extension = dotIndex >= 0 ? file.name.slice(dotIndex + 1).toLowerCase() : '';
   if (!ALLOWED_COVER_EXTENSIONS.has(extension)) {
     return '封面仅支持 JPG、PNG、GIF、WebP';
+  }
+
+  return '';
+}
+
+/** 视频文件只接受常见视频扩展名或 video/* MIME，避免把图片等文件排进上传队列。 */
+export function validateMovieVideo(file: File): string {
+  if (file.size <= 0) return '视频文件不能为空';
+
+  const dotIndex = file.name.lastIndexOf('.');
+  const extension = dotIndex >= 0 ? file.name.slice(dotIndex + 1).toLowerCase() : '';
+  if (!ALLOWED_VIDEO_EXTENSIONS.has(extension) && !file.type.startsWith('video/')) {
+    return '请选择视频文件';
   }
 
   return '';

@@ -1,6 +1,9 @@
 import { app } from 'electron';
+import log from 'electron-log';
 import { enableCompileCache } from 'node:module';
 import { v4 } from 'uuid';
+import { registerUploadHandler } from './service/ipc-handler/upload';
+import { UploadManager } from './service/upload/manager';
 
 app.commandLine.appendSwitch('--no-proxy-server');
 app.commandLine.appendSwitch('enable-experimental-web-platform-features');
@@ -27,6 +30,12 @@ app.whenReady().then(async () => {
   await initDB();
   await initColorMode();
 
+  try {
+    await UploadManager.init();
+  } catch (error) {
+    log.error('[upload] 上传任务初始化失败：', error);
+  }
+
   fullScreen().then((worker) => {
     worker.on('message', (msg) => {
       if (msg.fullScreen) {
@@ -42,6 +51,7 @@ app.whenReady().then(async () => {
 
   registerAppEventHandler();
   registerUserEventHandler();
+  registerUploadHandler();
 
   if (app.isPackaged) {
     initAppServer();

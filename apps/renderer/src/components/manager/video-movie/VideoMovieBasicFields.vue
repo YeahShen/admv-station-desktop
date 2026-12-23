@@ -6,6 +6,7 @@ import {
   MOVIE_TITLE_MAX_LENGTH,
 } from '~/composables/useVideoMovieForm';
 import VideoMovieCoverField from './VideoMovieCoverField.vue';
+import VideoMovieVideoField from './VideoMovieVideoField.vue';
 
 const title = defineModel<string>('title', { required: true });
 const description = defineModel<string>('description', { required: true });
@@ -21,6 +22,9 @@ const {
   disabled = false,
   coverError = '',
   coverFileName = '',
+  showVideo = false,
+  videoError = '',
+  videoFileName = '',
   languageItems,
   countryItems,
   optionsLoading = false,
@@ -31,6 +35,9 @@ const {
   disabled?: boolean;
   coverError?: string;
   coverFileName?: string;
+  showVideo?: boolean;
+  videoError?: string;
+  videoFileName?: string;
   languageItems: MovieSelectItem[];
   countryItems: MovieSelectItem[];
   optionsLoading?: boolean;
@@ -39,6 +46,8 @@ const {
 const emit = defineEmits<{
   pickCover: [];
   coverFile: [file: File];
+  pickVideo: [];
+  videoFile: [file: File];
 }>();
 
 const fieldUi = {
@@ -67,6 +76,16 @@ const textareaUi = {
 
 <template>
   <div class="video-movie-basic-fields">
+    <VideoMovieVideoField
+      v-if="showVideo"
+      :file-name="videoFileName"
+      :error="videoError"
+      required
+      :disabled="disabled"
+      @pick="emit('pickVideo')"
+      @file="emit('videoFile', $event)"
+    />
+
     <VideoMovieCoverField
       :preview-url="previewUrl"
       :has-cover="hasCover"

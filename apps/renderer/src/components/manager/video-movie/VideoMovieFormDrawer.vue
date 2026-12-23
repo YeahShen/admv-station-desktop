@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import type { ActressVo } from '~/api/actress';
 import type { CountryVo } from '~/api/country';
+import { createUploadTask, getHugeFileUploadErrorMessage } from '~/api/huge-file-upload';
 import type { LanguageVo } from '~/api/language';
 import type { VideoMosaicTypeVo } from '~/api/video-mosaic-type';
 import type { VideoPublisherVo } from '~/api/video-publisher';
@@ -42,6 +43,8 @@ const emit = defineEmits<{
   retryOptions: [];
 }>();
 
+const toast = useToast();
+
 const {
   state,
   submitting,
@@ -51,12 +54,20 @@ const {
   previewUrl,
   hasCover,
   drawerTitle,
+  videoFile,
+  videoError,
+  videoFileName,
   resetForm,
   validate,
   acceptCoverFile,
   clearCoverError,
+  acceptVideoFile,
+  clearVideoError,
   submit,
 } = useVideoMovieForm(() => target);
+
+const creatingUploadTask = ref(false);
+const busy = computed(() => submitting.value || creatingUploadTask.value);
 
 const { languageItems, countryItems, mosaicTypeItems, publisherItems, tagItems, actressItems } =
   useVideoMovieFormItems(() => target, {
@@ -99,12 +110,41 @@ watch(
 );
 
 async function handleSubmit(): Promise<void> {
+  if (busy.value) return;
+
   const result = await submit();
+
   if (!result) {
-    if (coverError.value) {
+    if (videoError.value) {
+      document.querySelector<HTMLElement>('.video-movie-video-field__choose')?.focus();
+    } else if (coverError.value) {
       document.querySelector<HTMLElement>('.video-movie-cover-field__choose')?.focus();
     }
     return;
+  }
+
+  if (result.mode === 'create') {
+    const file = videoFile.value;
+
+    if (file) {
+      creatingUploadTask.value = true;
+
+      try {
+        await createUploadTask({
+          file,
+          fileType: 'VIDEO',
+          jsonData: JSON.stringify({ type: 'movie', id: result.id }),
+        });
+      } catch (error: unknown) {
+        toast.add({
+          title: '上传任务创建失败',
+          description: getHugeFileUploadErrorMessage(error, '请稍后重试'),
+          color: 'error',
+        });
+      } finally {
+        creatingUploadTask.value = false;
+      }
+    }
   }
 
   emit('saved', result);
@@ -119,8 +159,8 @@ async function handleSubmit(): Promise<void> {
     :title="drawerTitle"
     :handle="false"
     :handle-only="true"
-    :close="!submitting"
-    :dismissible="!submitting"
+    :close="!busy"
+    :dismissible="!busy"
     :ui="drawerUi"
     @after:enter="focusTitleInput"
   >
@@ -157,7 +197,7 @@ async function handleSubmit(): Promise<void> {
         :id="FORM_ID"
         :state="state"
         :validate="validate"
-        :disabled="submitting"
+        :disabled="busy"
         :loading-auto="false"
         class="video-movie-form"
         @submit="handleSubmit"
@@ -172,14 +212,19 @@ async function handleSubmit(): Promise<void> {
           :preview-url="previewUrl"
           :has-cover="hasCover"
           :cover-required="!target"
-          :disabled="submitting"
+          :disabled="busy"
           :cover-error="coverError"
           :cover-file-name="coverFileName"
+          :show-video="!target"
+          :video-error="videoError"
+          :video-file-name="videoFileName"
           :language-items="languageItems"
           :country-items="countryItems"
           :options-loading="optionsLoading"
           @pick-cover="clearCoverError"
           @cover-file="acceptCoverFile"
+          @pick-video="clearVideoError"
+          @video-file="acceptVideoFile"
         />
 
         <VideoMovieTaxonomyFields
@@ -202,7 +247,7 @@ async function handleSubmit(): Promise<void> {
         color="neutral"
         variant="outline"
         size="md"
-        :disabled="submitting"
+        :disabled="busy"
         @click="open = false"
       />
       <UButton
@@ -212,8 +257,8 @@ async function handleSubmit(): Promise<void> {
         color="primary"
         size="md"
         class="av-primary-button"
-        :loading="submitting"
-        :disabled="submitting"
+        :loading="busy"
+        :disabled="busy"
       />
     </template>
   </UDrawer>

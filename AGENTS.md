@@ -33,14 +33,28 @@
 ## Technology baseline
 
 - pnpm monorepo，包位于 `apps/*`，Node >= 20。
-- `apps/main`：Electron 主进程（Electron 45 + electron-vite + Koa + TypeScript），包名 `@admv-station/main`。
-- `apps/renderer`：渲染进程（Nuxt 4 + Vue 3 + `@nuxt/ui` 4 + Tailwind CSS v4 + Pinia，包名 `@admv-station/renderer`）。
-- `apps/shared` / `apps/shared-types`：主进程与渲染进程共享的工具与类型。
+- `apps/main`：Electron 主进程（Electron 45 + electron-vite 6 + Koa + TypeScript，包名 `@admv-station/main`），负责窗口/托盘/自动更新、本地 HTTP 服务、IPC 处理和大文件上传任务（`src/service/upload`）；preload 以 CJS 输出，只向渲染进程暴露 `window.electronAPI`。
+- `apps/renderer`：渲染进程（Nuxt 4 + Vue 3 + `@nuxt/ui` 4 + Tailwind CSS v4 + Pinia，包名 `@admv-station/renderer`），`nuxt generate` 产出静态资源；管理端列表使用 AG Grid 36（`ag-grid-community` + `ag-grid-vue3`），视频标签使用 Video.js 自定义元素。
+- `apps/shared`：运行时无关的主/渲染共用工具（`loadEnv`、任务调度、`track-promise` 等），直接导出 `src/index.ts`。
+- `apps/shared-types`：主进程 / preload / 渲染进程共享的纯 TypeScript 契约（IPC 通道枚举、实体、上传、用户、配置与更新类型），不依赖 Electron/Vue 运行时。
 - 使用 pnpm 工作区命令；应用内改动优先运行对应包的脚本。
+- `.docs/design.md`：已验证的界面设计语言（色彩 token、字号阶梯、组件规范、暗色模式），新增或修改任何界面前先读（文内旧目录名 `apps/renderer-process` 即现在的 `apps/renderer`）；`.docs/ui-llms-full.txt` 是 Nuxt UI 文档快照。
+- 渲染进程组件在 `src/components/` 下按目录自动注册（如 `components/manager/Menu.vue` → `<ManagerMenu>`），`ref`/`computed`/`useRoute` 等由 Nuxt 自动导入；主进程通过 `electron.vite.config.ts` 的 `unplugin-auto-import` 递归自动导入 `src/utils`、`src/window`、`src/service` 下的导出以及 Electron API、`ON_EVENT`/`HANDLE_EVENT`/`SEND_EVENT`（生成文件 `apps/main/types/auto-imports.d.ts`、`.eslintrc-auto-import.json` 不要手改）。
+
+## 代码约定
+
+- 渲染进程按功能分层：接口 DTO、请求与响应解析放 `src/api/*.ts`（统一用 `~/composables/useRequest` 的 `$request` / `useRequest`，请求实例在 `src/plugins/request.ts`）；列表/表单/弹窗状态放 `src/composables/use<Feature>*.ts`；业务组件放 `src/components/manager/<feature>/`；页面在 `src/pages`，管理端位于 `src/pages/(manager)/manager/**`。只有跨页面共享状态才放 `src/stores`。
+- AG Grid 列表使用 `AgGridVue`，在模块顶层调用 `ModuleRegistry.registerModules([ClientSideRowModelModule])` 注册所需模块（当前列表只需 `ClientSideRowModelModule`）；列定义用 `ColDef<Row>` 并提供 `getRowId`；主题用 `themeQuartz.withParams` 将颜色映射到语义 CSS 变量（部分抽到 `src/utils/*GridTheme.ts`），网格根节点绑定 `data-ag-theme-mode`（来自 `useColorMode().isDark`），不要写死颜色或另建主题；并为 AG Grid 生成的 `role="grid"` 补 `aria-label`。
+- 渲染进程不能直接使用 Electron/Node API，只能通过 `window.electronAPI`（`send` / `on` / `invoke` / `getPathForFile`，定义在 `apps/main/src/preload/index.ts`）。IPC 通道与载荷类型统一放 `apps/shared-types/src/ipc-event.ts`：`ON_EVENT` 为渲染→主单向、`HANDLE_EVENT` 为 `invoke` 请求/响应、`SEND_EVENT` 为主→渲染；新增通道先改 shared-types，再同步 preload 与 `apps/main/src/service/ipc-handler/*`（在 `main.ts` 注册），新增代码不要硬编码通道字符串。
+- 主进程本地持久化用 Node 内置 `node:sqlite`（`src/utils/sqliteDb.ts`，数据库为 userData 目录下的 `data.db`，与 setting/auth 同目录）；没有 ORM / 迁移库，新增列需在 `initDB` 中通过 `ensureColumn` 手动补齐。
+- 大文件上传由主进程执行分片、重试与任务持久化（`apps/main/src/service/upload`），分片大小见 `apps/main/src/utils/constants.ts` 的 `UPLOAD_CHUNK_SIZE`；渲染进程不要自行切片上传。
 
 ## Common commands
 
 - `pnpm install` — 安装工作区依赖
+- `pnpm dev` — 并行启动主进程与渲染进程（渲染服务已在运行时改用下一条）
+- `pnpm build` — 构建渲染进程与主进程
+- `pnpm build:unpack` / `pnpm build:win` / `pnpm build:linux` — 构建渲染进程并用 electron-builder 打包主进程
 - `pnpm lint` / `pnpm lint:fix` — ESLint 检查 / 自动修复
 - `pnpm format` / `pnpm format:check` — Prettier 格式化 / 检查
 - `pnpm --filter @admv-station/renderer dev` — 启动渲染进程开发服务
@@ -48,6 +62,13 @@
 - `pnpm --filter @admv-station/main dev` — 启动 Electron 主进程开发
 - `pnpm --filter @admv-station/main build` — 构建主进程
 - `pnpm --filter @admv-station/shared test` — 运行 shared 测试
+
+## 环境与启动注意
+
+- 根目录 `.env` / `.env.<NODE_ENV>`（以及 `.env.local`）由渲染进程 `nuxt.config.ts` 的 `loadEnv()` 与主进程 `electron-vite` 配置注入；开发环境渲染端口为 `5562`（`ADMV_PORT`）。`ADMV_*` 在主进程构建时注入为去掉前缀的编译期常量（声明见 `apps/main/types/define.d.ts`），渲染进程通过 `runtimeConfig.public` 读取，新增变量需两端同步。
+- Nuxt 同一目录只允许一个 dev server：端口已占用时会报 `Another Nuxt dev server is already running`。渲染进程已启动时只单独启动主进程，不要重复执行 `pnpm dev`。
+- 启动 Electron 主进程前确保环境中没有 `ELECTRON_RUN_AS_NODE=1`（DSH/工具宿主可能带入）；否则 Electron 会以普通 Node 模式运行并在 `electron.app.getPath` 处崩溃。PowerShell 下先执行 `Remove-Item Env:ELECTRON_RUN_AS_NODE -ErrorAction SilentlyContinue`。
+- 根目录 `pnpm typecheck` 依赖 `vue-tsc`，当前 `apps/renderer` 未安装该命令，直接运行会报 `Command "vue-tsc" not found`；依赖补齐前以 ESLint、构建和实际页面验证为准。
 
 ## Constraints
 
