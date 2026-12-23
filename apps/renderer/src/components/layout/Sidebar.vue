@@ -1,7 +1,13 @@
 <script setup lang="ts">
 const route = useRoute();
 const appStore = useAppStore();
-// const transmission = useTransmissionStore()
+const transmission = useTransmissionStore();
+
+const uploadBadge = computed(() => {
+  const count = transmission.uploadList.length;
+  if (!count) return '';
+  return count > 99 ? '99+' : String(count);
+});
 
 type MenuItem = {
   icon: string;
@@ -72,13 +78,18 @@ const topMenu: MenuItem[] = [
     <div class="flex flex-col pb-4 gap-y-4">
       <AvSwitchColorMode />
 
-      <div>
+      <div class="relative">
         <UButton
           icon="solar:upload-square-broken"
           variant="ghost"
           color="neutral"
           class="rounded-full cursor-pointer no-drag"
+          aria-label="上传任务"
+          @click="transmission.setDrawerOpen(true)"
         ></UButton>
+        <span v-if="uploadBadge" class="sidebar-upload-badge" aria-hidden="true">
+          {{ uploadBadge }}
+        </span>
       </div>
 
       <div>
@@ -93,4 +104,22 @@ const topMenu: MenuItem[] = [
   </div>
 </template>
 
-<style lang="scss"></style>
+<style scoped lang="scss">
+.sidebar-upload-badge {
+  position: absolute;
+  top: -2px;
+  right: -2px;
+  min-width: 14px;
+  height: 14px;
+  padding: 0 4px;
+  border-radius: 999px;
+  background-color: var(--ui-primary);
+  color: #3f2109;
+  font-size: 9px;
+  font-weight: 600;
+  line-height: 14px;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+  pointer-events: none;
+}
+</style>

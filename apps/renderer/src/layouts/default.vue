@@ -13,5 +13,7 @@
         <NuxtPage />
       </div>
     </div>
+
+    <TransmissionDrawer />
   </div>
 </template>

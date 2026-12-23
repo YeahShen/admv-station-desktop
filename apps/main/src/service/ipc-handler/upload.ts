@@ -1,5 +1,17 @@
 import type { AddUploadTaskPayload, UploadTaskFilter } from '@admv-station/shared-types';
-import { UploadManager } from '../../service/upload/manager';
+import { UploadManager, type UploadTaskEvent } from '../../service/upload/manager';
+
+let unsubscribeTaskEvents: (() => void) | null = null;
+
+/** 把主进程任务变化转发给主窗口，渲染侧的传输抽屉靠它实时更新进度和状态 */
+function forwardTaskEvent(event: UploadTaskEvent): void {
+  if (event.type !== 'update') return;
+
+  const window = getMainWindow();
+  if (!window || window.isDestroyed()) return;
+
+  window.webContents.send(SEND_EVENT.AYNC_UPLOAD_ITEM, event.task);
+}
 
 /** 渲染层传来的是不可信输入：只做最小必要校验，非法直接丢弃 */
 function isValidAddPayload(value: unknown): value is AddUploadTaskPayload {
@@ -22,6 +34,9 @@ function isValidAddPayload(value: unknown): value is AddUploadTaskPayload {
 }
 
 export function registerUploadHandler() {
+  unsubscribeTaskEvents?.();
+  unsubscribeTaskEvents = UploadManager.subscribe(forwardTaskEvent);
+
   ipcMain.on(ON_EVENT.ADD_UPLOAD_TASK, (_e, payload: unknown) => {
     if (!isValidAddPayload(payload)) {
       console.error('[upload] 非法的上传任务参数:', payload);

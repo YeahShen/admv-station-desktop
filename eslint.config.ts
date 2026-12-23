@@ -16,6 +16,7 @@ const RENDERER_TS_FILES = `${RENDERER_ROOT}/{src,server}/**/*.{ts,tsx}`;
 
 export default (async function () {
   const rendererEslintConfig = await makeRendererEslintConfig();
+
   return defineConfig([
     {
       ignores: [
@@ -139,6 +140,7 @@ async function makeRendererEslintConfig(): Promise<ConfigObject[]> {
     rules: {
       '@typescript-eslint/no-explicit-any': 'off',
       'vue/multi-word-component-names': 'off',
+      'no-undef': 'off',
     },
   });
 

@@ -80,11 +80,11 @@ const { languageItems, countryItems, mosaicTypeItems, publisherItems, tagItems, 
   });
 
 const drawerUi = {
-  content: 'w-[600px] max-w-[calc(100vw-2rem)]',
-  container: 'h-full w-full gap-0 overflow-hidden p-0',
+  content: 'w-[720px] max-w-[calc(100vw-2rem)] h-full max-h-screen',
+  container: 'h-full min-h-0 w-full gap-0 overflow-hidden p-0',
   header: 'shrink-0 border-b border-default px-6 py-4',
   title: 'text-[15px] font-semibold',
-  body: 'min-h-0 flex-1 overflow-y-auto px-6 py-5',
+  body: 'min-h-0 flex-1 overflow-y-auto overscroll-contain px-6 py-5',
   footer: 'shrink-0 flex-row items-center justify-end gap-2 border-t border-default px-6 py-4',
 };
 
