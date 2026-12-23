@@ -1,0 +1,262 @@
+<script setup lang="ts">
+import type { ActressVo } from '~/api/actress';
+import type { CountryVo } from '~/api/country';
+import type { LanguageVo } from '~/api/language';
+import type { VideoMosaicTypeVo } from '~/api/video-mosaic-type';
+import type { VideoPublisherVo } from '~/api/video-publisher';
+import type { VideoTagVo } from '~/api/video-tag';
+import type { VideoMovieVo } from '~/types/movie';
+import type { VideoMovieFormSavedPayload } from '~/composables/useVideoMovieForm';
+import { useVideoMovieForm } from '~/composables/useVideoMovieForm';
+import { useVideoMovieFormItems } from '~/composables/useVideoMovieFormItems';
+import VideoMovieBasicFields from './VideoMovieBasicFields.vue';
+import VideoMovieTaxonomyFields from './VideoMovieTaxonomyFields.vue';
+
+const FORM_ID = 'video-movie-form';
+
+const open = defineModel<boolean>('open', { required: true });
+const {
+  target,
+  languages,
+  countries,
+  mosaicTypes,
+  publishers,
+  tags,
+  actresses,
+  optionsLoading = false,
+  optionsError = '',
+} = defineProps<{
+  target: VideoMovieVo | null;
+  languages: LanguageVo[];
+  countries: CountryVo[];
+  mosaicTypes: VideoMosaicTypeVo[];
+  publishers: VideoPublisherVo[];
+  tags: VideoTagVo[];
+  actresses: ActressVo[];
+  optionsLoading?: boolean;
+  optionsError?: string;
+}>();
+
+const emit = defineEmits<{
+  saved: [payload: VideoMovieFormSavedPayload];
+  retryOptions: [];
+}>();
+
+const {
+  state,
+  submitting,
+  submitError,
+  coverError,
+  coverFileName,
+  previewUrl,
+  hasCover,
+  drawerTitle,
+  resetForm,
+  validate,
+  acceptCoverFile,
+  clearCoverError,
+  submit,
+} = useVideoMovieForm(() => target);
+
+const { languageItems, countryItems, mosaicTypeItems, publisherItems, tagItems, actressItems } =
+  useVideoMovieFormItems(() => target, {
+    languages: () => languages,
+    countries: () => countries,
+    mosaicTypes: () => mosaicTypes,
+    publishers: () => publishers,
+    tags: () => tags,
+    actresses: () => actresses,
+  });
+
+const drawerUi = {
+  content: 'w-[600px] max-w-[calc(100vw-2rem)]',
+  container: 'h-full w-full gap-0 overflow-hidden p-0',
+  header: 'shrink-0 border-b border-default px-6 py-4',
+  title: 'text-[15px] font-semibold',
+  body: 'min-h-0 flex-1 overflow-y-auto px-6 py-5',
+  footer: 'shrink-0 flex-row items-center justify-end gap-2 border-t border-default px-6 py-4',
+};
+
+function focusTitleInput(): void {
+  document.querySelector<HTMLElement>('.video-movie-basic-fields__title input')?.focus();
+}
+
+watch(
+  open,
+  (isOpen) => {
+    if (!isOpen) return;
+
+    resetForm();
+    void nextTick(() => {
+      // Reka UI 用焦点陷阱和 aria-hidden 把背景移出无障碍树，但不输出 aria-modal。
+      document
+        .querySelector<HTMLElement>('[role="dialog"][data-slot="content"]')
+        ?.setAttribute('aria-modal', 'true');
+      focusTitleInput();
+    });
+  },
+  { immediate: true },
+);
+
+async function handleSubmit(): Promise<void> {
+  const result = await submit();
+  if (!result) {
+    if (coverError.value) {
+      document.querySelector<HTMLElement>('.video-movie-cover-field__choose')?.focus();
+    }
+    return;
+  }
+
+  emit('saved', result);
+  open.value = false;
+}
+</script>
+
+<template>
+  <UDrawer
+    v-model:open="open"
+    direction="right"
+    :title="drawerTitle"
+    :handle="false"
+    :handle-only="true"
+    :close="!submitting"
+    :dismissible="!submitting"
+    :ui="drawerUi"
+    @after:enter="focusTitleInput"
+  >
+    <template #body>
+      <div v-if="submitError" class="video-movie-drawer__error" role="alert">
+        <UIcon
+          name="solar:danger-circle-outline"
+          size="18"
+          class="video-movie-drawer__error-icon"
+          aria-hidden="true"
+        />
+        <span>{{ submitError }}</span>
+      </div>
+
+      <div v-if="optionsError" class="video-movie-drawer__warning" role="alert">
+        <UIcon
+          name="solar:danger-circle-outline"
+          size="18"
+          class="video-movie-drawer__error-icon"
+          aria-hidden="true"
+        />
+        <span class="video-movie-drawer__warning-text">{{ optionsError }}</span>
+        <UButton
+          label="重试"
+          color="neutral"
+          variant="outline"
+          size="xs"
+          :disabled="optionsLoading"
+          @click="emit('retryOptions')"
+        />
+      </div>
+
+      <UForm
+        :id="FORM_ID"
+        :state="state"
+        :validate="validate"
+        :disabled="submitting"
+        :loading-auto="false"
+        class="video-movie-form"
+        @submit="handleSubmit"
+      >
+        <VideoMovieBasicFields
+          v-model:title="state.title"
+          v-model:description="state.description"
+          v-model:language-id="state.languageId"
+          v-model:country-id="state.countryId"
+          v-model:rating="state.rating"
+          v-model:release-at="state.releaseAt"
+          :preview-url="previewUrl"
+          :has-cover="hasCover"
+          :cover-required="!target"
+          :disabled="submitting"
+          :cover-error="coverError"
+          :cover-file-name="coverFileName"
+          :language-items="languageItems"
+          :country-items="countryItems"
+          :options-loading="optionsLoading"
+          @pick-cover="clearCoverError"
+          @cover-file="acceptCoverFile"
+        />
+
+        <VideoMovieTaxonomyFields
+          v-model:mosaic-type-id="state.mosaicTypeId"
+          v-model:publisher-id="state.publisherId"
+          v-model:tag-ids="state.tagIds"
+          v-model:actress-ids="state.actressIds"
+          :mosaic-items="mosaicTypeItems"
+          :publisher-items="publisherItems"
+          :tag-items="tagItems"
+          :actress-items="actressItems"
+          :options-loading="optionsLoading"
+        />
+      </UForm>
+    </template>
+
+    <template #footer>
+      <UButton
+        label="取消"
+        color="neutral"
+        variant="outline"
+        size="md"
+        :disabled="submitting"
+        @click="open = false"
+      />
+      <UButton
+        type="submit"
+        :form="FORM_ID"
+        label="保存"
+        color="primary"
+        size="md"
+        class="av-primary-button"
+        :loading="submitting"
+        :disabled="submitting"
+      />
+    </template>
+  </UDrawer>
+</template>
+
+<style scoped lang="scss">
+.video-movie-drawer__error,
+.video-movie-drawer__warning {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  margin-bottom: 16px;
+  padding: 12px 14px;
+  border-radius: 10px;
+  font-size: 12px;
+  line-height: 1.5;
+  user-select: text;
+}
+
+.video-movie-drawer__error {
+  background-color: color-mix(in srgb, var(--ui-error) 10%, transparent);
+  color: var(--ui-error);
+}
+
+.video-movie-drawer__warning {
+  align-items: center;
+  background-color: color-mix(in srgb, var(--ui-warning) 10%, transparent);
+  color: color-mix(in srgb, var(--ui-warning) 75%, var(--ui-text-highlighted));
+}
+
+.video-movie-drawer__error-icon {
+  flex: none;
+  margin-top: 1px;
+}
+
+.video-movie-drawer__warning-text {
+  flex: 1;
+  min-width: 0;
+}
+
+.video-movie-form {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+</style>

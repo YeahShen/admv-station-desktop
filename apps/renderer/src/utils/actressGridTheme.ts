@@ -1,0 +1,31 @@
+import { themeQuartz } from 'ag-grid-community';
+
+// 颜色全部走项目语义 token：暗色只切换 html.dark，网格本身不需要重建主题。
+export const actressGridTheme = themeQuartz.withParams({
+  browserColorScheme: 'inherit',
+  fontFamily: 'inherit',
+  fontSize: 13,
+  dataFontSize: 13,
+  headerFontFamily: 'inherit',
+  headerFontSize: 11,
+  headerFontWeight: 500,
+  headerHeight: 36,
+  rowHeight: 46,
+  backgroundColor: 'var(--actress-surface)',
+  chromeBackgroundColor: 'var(--actress-surface)',
+  foregroundColor: 'var(--ui-text-toned)',
+  headerBackgroundColor: 'var(--actress-surface)',
+  headerTextColor: 'var(--ui-text-dimmed)',
+  borderColor: 'var(--ui-border)',
+  accentColor: 'var(--ui-primary)',
+  rowHoverColor: 'var(--actress-row-hover)',
+  cellHorizontalPadding: 16,
+  columnBorder: false,
+  headerColumnBorder: false,
+  wrapperBorder: false,
+  wrapperBorderRadius: 0,
+  borderRadius: 0,
+  scrollbarWidth: 'thin',
+  scrollbarThumbColor: 'var(--ui-scrollbar-muted)',
+  scrollbarTrackColor: 'transparent',
+});

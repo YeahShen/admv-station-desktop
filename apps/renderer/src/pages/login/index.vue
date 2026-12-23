@@ -296,7 +296,7 @@ function togglePassword() {
 
 <template>
   <div
-    class="w-full h-full flex justify-end px-1.5 py-1.5 login-page drag"
+    class="w-full h-full flex justify-end px-1.5 py-1.5 login-page drag bg-cover bg-center"
     :style="{ 'background-image': `url(${bg})` }"
   >
     <main

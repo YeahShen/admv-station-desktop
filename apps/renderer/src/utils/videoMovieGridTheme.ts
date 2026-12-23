@@ -1,0 +1,31 @@
+import { themeQuartz } from 'ag-grid-community';
+
+// 颜色全部走项目的语义 token：暗色只切换 html.dark，网格本身不需要重建主题。
+export const videoMovieGridTheme = themeQuartz.withParams({
+  browserColorScheme: 'inherit',
+  fontFamily: 'inherit',
+  fontSize: 13,
+  dataFontSize: 13,
+  headerFontFamily: 'inherit',
+  headerFontSize: 11,
+  headerFontWeight: 600,
+  headerHeight: 36,
+  rowHeight: 78,
+  backgroundColor: 'var(--video-movie-surface)',
+  chromeBackgroundColor: 'var(--video-movie-surface)',
+  foregroundColor: 'var(--ui-text-toned)',
+  headerBackgroundColor: 'var(--video-movie-surface)',
+  headerTextColor: 'var(--ui-text-muted)',
+  borderColor: 'var(--ui-border)',
+  accentColor: 'var(--ui-primary)',
+  rowHoverColor: 'var(--video-movie-row-hover)',
+  cellHorizontalPadding: 14,
+  columnBorder: false,
+  headerColumnBorder: false,
+  wrapperBorder: false,
+  wrapperBorderRadius: 0,
+  borderRadius: 0,
+  scrollbarWidth: 'thin',
+  scrollbarThumbColor: 'var(--ui-scrollbar-muted)',
+  scrollbarTrackColor: 'transparent',
+});
