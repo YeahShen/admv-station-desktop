@@ -40,7 +40,7 @@ declare global {
       /** 把渲染进程中的 File 转成真实磁盘路径 */
       getPathForFile(file: File): string;
 
-      parseFilePath(file: string): Promise<ParsedPath & { size: number }>;
+      parseFilePath(file: string): Promise<ParsedPath & { size: number; path: string }>;
       closeDialog(id: string, result: any): void;
 
       /** 悬浮窗抽帧得到的视频海报暂存到主进程，key 为视频文件路径 */

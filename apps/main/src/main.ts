@@ -3,6 +3,7 @@ import log from 'electron-log';
 import { enableCompileCache } from 'node:module';
 import { v4 } from 'uuid';
 import { registerUploadHandler } from './service/ipc-handler/upload';
+import { registerVideoMovieHandler } from './service/ipc-handler/video-movie';
 import { UploadManager } from './service/upload/manager';
 
 app.commandLine.appendSwitch('--no-proxy-server');
@@ -52,6 +53,7 @@ app.whenReady().then(async () => {
   registerAppEventHandler();
   registerUserEventHandler();
   registerUploadHandler();
+  registerVideoMovieHandler();
 
   if (app.isPackaged) {
     initAppServer();

@@ -49,25 +49,24 @@ function handleFileChange(event: Event): void {
       <span class="video-movie-video-field__icon" aria-hidden="true">
         <NuxtIcon name="solar:video-library-broken" :size="22" />
       </span>
-      <div class="video-movie-video-field__main">
-        <div class="video-movie-video-field__actions">
-          <UButton
-            :label="fileName ? '更换视频' : '选择视频'"
-            icon="solar:upload-minimalistic-outline"
-            color="neutral"
-            variant="outline"
-            size="sm"
-            class="video-movie-video-field__choose"
-            :disabled="disabled"
-            @click="handlePick"
-          />
-        </div>
-        <p :id="hintId" class="video-movie-video-field__hint">{{ MOVIE_VIDEO_HINT }}</p>
-        <p v-if="fileName" class="video-movie-video-field__file-name" :title="fileName">
-          {{ fileName }}
-        </p>
+      <div class="video-movie-video-field__actions">
+        <UButton
+          :label="fileName ? '更换视频' : '选择视频'"
+          icon="solar:upload-minimalistic-outline"
+          color="neutral"
+          variant="outline"
+          size="sm"
+          class="video-movie-video-field__choose"
+          :title="MOVIE_VIDEO_HINT"
+          :disabled="disabled"
+          @click="handlePick"
+        />
       </div>
+      <p class="video-movie-video-field__file-name" :title="fileName || undefined">
+        {{ fileName }}
+      </p>
     </div>
+    <p :id="hintId" class="sr-only">{{ MOVIE_VIDEO_HINT }}</p>
     <input
       ref="fileInput"
       class="video-movie-video-field__file"
@@ -100,9 +99,13 @@ function handleFileChange(event: Event): void {
   }
 
   &__panel {
-    display: flex;
+    display: grid;
+    // 首行与封面预览同高，让两张卡片内的按钮和文件名横向对齐；
+    // 文件名行常驻，文件选择前后卡片尺寸不变。
+    grid-template-columns: auto minmax(0, 1fr);
+    grid-template-rows: 58px 18px;
     align-items: center;
-    gap: 14px;
+    gap: 4px 14px;
     padding: 12px 14px;
     border: 1px solid var(--ui-border);
     border-radius: 12px;
@@ -122,9 +125,11 @@ function handleFileChange(event: Event): void {
 
   &__icon {
     display: inline-flex;
-    flex: 0 0 44px;
+    grid-column: 1;
+    grid-row: 1;
     align-items: center;
     justify-content: center;
+    justify-self: start;
     width: 44px;
     height: 44px;
     border-radius: 10px;
@@ -133,27 +138,21 @@ function handleFileChange(event: Event): void {
     color: color-mix(in srgb, var(--ui-primary) 55%, var(--ui-text-highlighted));
   }
 
-  &__main {
-    flex: 1;
-    min-width: 0;
-  }
-
   &__actions {
     display: flex;
     flex-wrap: wrap;
+    grid-column: 2;
+    grid-row: 1;
     align-items: center;
     gap: 8px;
-  }
-
-  &__hint {
-    margin: 6px 0 0;
-    color: var(--ui-text-dimmed);
-    font-size: 11px;
-    line-height: 1.5;
+    min-width: 0;
   }
 
   &__file-name {
-    margin: 4px 0 0;
+    grid-column: 1 / -1;
+    grid-row: 2;
+    min-width: 0;
+    margin: 0;
     overflow: hidden;
     color: var(--ui-text-muted);
     font-size: 12px;

@@ -23,7 +23,7 @@ const {
 const fieldUi = {
   label: 'text-[13px] font-medium text-muted',
   container: 'mt-1.5',
-  error: 'absolute start-0 top-full mt-1 text-[12px] leading-[18px] whitespace-nowrap',
+  error: 'absolute end-0 -top-6 mt-0 text-[12px] leading-[18px] whitespace-nowrap',
 };
 
 const selectUi = {
@@ -95,7 +95,7 @@ const selectUi = {
 .video-movie-taxonomy {
   display: flex;
   flex-direction: column;
-  gap: 18px;
+  gap: 16px;
 
   &__row {
     display: grid;

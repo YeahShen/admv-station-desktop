@@ -1,5 +1,7 @@
 <script setup lang="ts">
 import logo from '@/assets/images/logo-1024x1024.png';
+import { ON_EVENT } from '@admv-station/shared-types';
+import { captureVideoFirstFrame } from '~/utils/video-poster';
 
 definePageMeta({
   layout: 'transparent',
@@ -46,6 +48,17 @@ onMounted(async () => {
  */
 let posterReady: Promise<void> = Promise.resolve();
 
+async function saveVideoPoster(file: File, filePath: string): Promise<void> {
+  try {
+    const frame = await captureVideoFirstFrame(file);
+    if (!frame) return;
+
+    await window.electronAPI.setVideoPoster(filePath, await frame.arrayBuffer());
+  } catch {
+    // 没有默认封面不影响继续新建电影。
+  }
+}
+
 // 菜单项定义
 const menuItems = [
   {
@@ -58,10 +71,12 @@ const menuItems = [
 
       const path = window.electronAPI.getPathForFile(file);
 
+      if (!path) return;
+
       // 抽帧没跑完就开弹窗，封面必然取不到；失败也照常开，只是没有默认封面
       await posterReady;
 
-      // openCreateMovieDialog(path)
+      window.electronAPI.send(ON_EVENT.OPEN_CREATE_MOVIE, path);
 
       showMenu.value = false;
     },
@@ -201,7 +216,7 @@ function handleDrop(e: DragEvent) {
   const path = window.electronAPI.getPathForFile(file);
 
   // 抽帧是异步的，弹窗那边要等它结束才取得到帧（见 utils/video-poster.ts 的说明）
-  // posterReady = path ? captureVideoPoster(file, path).catch(() => undefined) : Promise.resolve();
+  posterReady = path ? saveVideoPoster(file, path) : Promise.resolve();
 }
 
 function openHome() {

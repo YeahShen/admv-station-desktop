@@ -53,7 +53,7 @@ export function validateMovieCover(file: File): string {
 }
 
 /** 视频文件只接受常见视频扩展名或 video/* MIME，避免把图片等文件排进上传队列。 */
-export function validateMovieVideo(file: File): string {
+export function validateMovieVideo(file: Pick<File, 'name' | 'size' | 'type'>): string {
   if (file.size <= 0) return '视频文件不能为空';
 
   const dotIndex = file.name.lastIndexOf('.');

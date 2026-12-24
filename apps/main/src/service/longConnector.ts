@@ -306,9 +306,9 @@ function handleConnect(instance: Client, frame: IFrame) {
 
   // 订阅之后再校正：断线 / 重启期间错过的 finish 或 error 只能靠 check-status 补回来。
   // 必须排在订阅后面，否则校正期间新推过来的状态会因为没有订阅而丢掉
-  // void uploadManager
-  //   .refreshServerSideTasks()
-  //   .catch((e) => log.error('[stomp] 重连后校正服务端上传任务失败：', e))
+  void UploadManager.refreshServerSideTasks().catch((e) =>
+    log.error('[stomp] 重连后校正服务端上传任务失败：', e),
+  );
 
   sendPing(instance);
   startTimers(instance);
@@ -429,9 +429,9 @@ function connect() {
  * 建立长连接。主窗口创建后调用（此时 token 已由登录流程写入 auth store）。
  * 重复调用会先断掉上一条连接，避免重新登录后叠加多个客户端。
  */
-export function initLongConnector() {
+export async function initLongConnector() {
   log.info('[stomp] 初始化长连接');
-  void disconnectLongConnector();
+  await disconnectLongConnector();
   connect();
 }
 

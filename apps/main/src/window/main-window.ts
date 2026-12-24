@@ -23,10 +23,11 @@ export async function createMainWindow() {
   });
 
   win.on('close', () => {
+    void disconnectLongConnector();
     app.quit();
   });
 
-  // initLongConnector();
+  void initLongConnector();
 
   // registerToCommRelay('main', win);
   // uploadManager.init();

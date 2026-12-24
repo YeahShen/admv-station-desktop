@@ -57,7 +57,7 @@ export function useVideoMovieFormItems(
   const languageItems = computed(() => {
     const current = currentTarget.value?.language;
     return buildSingleItems(
-      '请选择语言',
+      '选择语言',
       NO_MOVIE_LANGUAGE_VALUE,
       toValue(options.languages).map((language) => ({ id: language.id, label: language.name })),
       current ? { id: current.id, label: current.name } : null,
@@ -67,7 +67,7 @@ export function useVideoMovieFormItems(
   const countryItems = computed(() => {
     const current = currentTarget.value?.country;
     return buildSingleItems(
-      '请选择国家/地区',
+      '选择国家/地区',
       NO_MOVIE_COUNTRY_VALUE,
       toValue(options.countries).map((country) => ({ id: country.id, label: country.name })),
       current ? { id: current.id, label: current.name } : null,

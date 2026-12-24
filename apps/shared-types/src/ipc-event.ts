@@ -23,6 +23,8 @@ export enum ON_EVENT {
   PLAY_VIDEO = 'mda:play-video',
 
   ADD_UPLOAD_TASK = 'upload:add-upload-task',
+
+  OPEN_CREATE_MOVIE = 'video-movie:open-create',
 }
 
 /** 渲染进程 → 主进程：请求 / 响应（ipcMain.handle） */
@@ -53,7 +55,15 @@ export enum SEND_EVENT {
 
   PLAY_VIDEO = 'mda:play-video',
   VIDEO_INFO = 'mda:video-info',
+
+  OPEN_CREATE_MOVIE = 'video-movie:open-create',
 }
+
+/** 悬浮窗发起「上传视频」时，主窗口新建电影抽屉需要的本地文件路径。 */
+export interface OpenCreateMoviePayload {
+  filePath: string;
+}
+
 export type OnEventChannels = `${ON_EVENT}`;
 
 export type HandleEventChannels = `${HANDLE_EVENT}`;

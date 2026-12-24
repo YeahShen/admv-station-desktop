@@ -1,20 +1,13 @@
 import type { VideoMovieVo } from '~/types/movie';
-import {
-  deleteVideoMovie,
-  fetchVideoMovieDetail,
-  getVideoMovieErrorMessage,
-} from '~/api/video-movie';
+import { deleteVideoMovie, getVideoMovieErrorMessage } from '~/api/video-movie';
 
 interface MovieDialogCallbacks {
   onDeleted: () => Promise<void>;
 }
 
-/** 电影编辑抽屉与删除确认弹窗的页面级交互状态。 */
+/** 电影删除确认弹窗的页面级交互状态。 */
 export function useVideoMovieDialogs(callbacks: MovieDialogCallbacks) {
   const toast = useToast();
-  const editOpen = ref(false);
-  const editTarget = ref<VideoMovieVo | null>(null);
-  const editLoadingId = ref<string | null>(null);
   const deleteOpen = ref(false);
   const deleteTarget = ref<VideoMovieVo | null>(null);
   const deletePending = ref(false);
@@ -47,32 +40,6 @@ export function useVideoMovieDialogs(callbacks: MovieDialogCallbacks) {
     if (document.activeElement && document.activeElement !== document.body) return;
 
     document.querySelector<HTMLElement>('.video-movie-toolbar__keyword input')?.focus();
-  }
-
-  function openCreate(): void {
-    rememberOverlayTrigger();
-    editTarget.value = null;
-    editOpen.value = true;
-  }
-
-  async function openEdit(row: VideoMovieVo): Promise<void> {
-    if (editLoadingId.value) return;
-
-    rememberOverlayTrigger();
-    editLoadingId.value = row.id;
-
-    try {
-      editTarget.value = await fetchVideoMovieDetail(row.id);
-      editOpen.value = true;
-    } catch (error: unknown) {
-      toast.add({
-        title: '加载详情失败',
-        description: getVideoMovieErrorMessage(error, '请稍后重试'),
-        color: 'error',
-      });
-    } finally {
-      editLoadingId.value = null;
-    }
   }
 
   function openDelete(row: VideoMovieVo): void {
@@ -112,20 +79,11 @@ export function useVideoMovieDialogs(callbacks: MovieDialogCallbacks) {
     restoreOverlayFocus();
   });
 
-  watch(editOpen, (isOpen) => {
-    if (!isOpen) restoreOverlayFocus();
-  });
-
   return {
-    editOpen,
-    editTarget,
-    editLoadingId,
     deleteOpen,
     deleteTarget,
     deletePending,
     deleteError,
-    openCreate,
-    openEdit,
     openDelete,
     confirmDelete,
     focusAfterListUpdate,

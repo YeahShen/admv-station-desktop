@@ -2,13 +2,14 @@
 import { defineAsyncComponent } from 'vue';
 import AvPagination from '~/components/av/AvPagination.vue';
 import VideoMovieDeleteModal from '~/components/manager/video-movie/VideoMovieDeleteModal.vue';
-import VideoMovieFormDrawer from '~/components/manager/video-movie/VideoMovieFormDrawer.vue';
 import VideoMovieToolbar from '~/components/manager/video-movie/VideoMovieToolbar.vue';
+import type { VideoMovieFormSavedPayload } from '~/composables/useVideoMovieForm';
 import { useVideoMovieDialogs } from '~/composables/useVideoMovieDialogs';
 import { useVideoMovieFilters } from '~/composables/useVideoMovieFilters';
-import type { VideoMovieFormSavedPayload } from '~/composables/useVideoMovieForm';
 import { useVideoMovieList } from '~/composables/useVideoMovieList';
-import { useVideoMovieOptions } from '~/composables/useVideoMovieOptions';
+import { videoMovieOptionsKey } from '~/composables/useVideoMovieOptions';
+import { useVideoMovieStore } from '~/stores/videoMovie';
+import type { VideoMovieVo } from '~/types/movie';
 
 useHead({ title: '电影管理 · ADMV STATION' });
 
@@ -17,7 +18,7 @@ const VideoMovieGrid = defineAsyncComponent(
   () => import('~/components/manager/video-movie/VideoMovieGrid.vue'),
 );
 
-const toast = useToast();
+const movieStore = useVideoMovieStore();
 const {
   records,
   status,
@@ -34,17 +35,17 @@ const {
   goToPage,
   changePageSize,
 } = useVideoMovieList();
+const movieOptions = inject(videoMovieOptionsKey);
+if (!movieOptions) throw new Error('电影表单选项未初始化');
 const {
   languages,
   countries,
   mosaicTypes,
   publishers,
-  tags,
-  actresses,
   optionsLoading,
   optionsError,
   reloadOptions,
-} = useVideoMovieOptions();
+} = movieOptions;
 
 const {
   keyword: draftKeyword,
@@ -58,19 +59,22 @@ const {
 } = useVideoMovieFilters();
 
 const {
-  editOpen,
-  editTarget,
-  editLoadingId,
   deleteOpen,
   deleteTarget,
   deletePending,
   deleteError,
-  openCreate,
-  openEdit,
   openDelete,
   confirmDelete,
   focusAfterListUpdate,
 } = useVideoMovieDialogs({ onDeleted: reloadAfterDelete });
+
+function requestCreateMovie(): void {
+  movieStore.requestCreate();
+}
+
+function editMovie(row: VideoMovieVo): void {
+  void movieStore.openEdit(row);
+}
 
 function applyFilters(): void {
   search(toQuery());
@@ -81,22 +85,22 @@ function resetFilters(): void {
   search(toQuery());
 }
 
-async function handleSaved(payload: VideoMovieFormSavedPayload): Promise<void> {
-  toast.add({
-    title: payload.mode === 'create' ? '已创建' : '已更新',
-    description: payload.title,
-    color: 'success',
-  });
+watch(
+  () => movieStore.savedSequence,
+  async () => {
+    const payload: VideoMovieFormSavedPayload | null = movieStore.lastSaved;
+    if (!payload) return;
 
-  if (payload.mode === 'create') {
-    clearDraftFilters();
-    await resetAndReload();
-  } else {
-    await reload();
-  }
+    if (payload.mode === 'create') {
+      clearDraftFilters();
+      await resetAndReload();
+    } else {
+      await reload();
+    }
 
-  await focusAfterListUpdate();
-}
+    await focusAfterListUpdate();
+  },
+);
 </script>
 
 <template>
@@ -127,7 +131,7 @@ async function handleSaved(payload: VideoMovieFormSavedPayload): Promise<void> {
       :has-filter="hasFilter"
       @search="applyFilters"
       @reset="resetFilters"
-      @create="openCreate"
+      @create="requestCreateMovie"
       @retry-options="reloadOptions"
     />
 
@@ -139,11 +143,11 @@ async function handleSaved(payload: VideoMovieFormSavedPayload): Promise<void> {
             :status="status"
             :error-message="errorMessage"
             :has-filter="hasFilter"
-            :editing-id="editLoadingId"
-            @edit="openEdit"
+            :editing-id="movieStore.editLoadingId"
+            @edit="editMovie"
             @delete="openDelete"
             @retry="reload"
-            @create="openCreate"
+            @create="requestCreateMovie"
             @clear-filter="resetFilters"
           />
           <template #fallback>
@@ -162,21 +166,6 @@ async function handleSaved(payload: VideoMovieFormSavedPayload): Promise<void> {
         @update:page-size="changePageSize"
       />
     </section>
-
-    <VideoMovieFormDrawer
-      v-model:open="editOpen"
-      :target="editTarget"
-      :languages="languages"
-      :countries="countries"
-      :mosaic-types="mosaicTypes"
-      :publishers="publishers"
-      :tags="tags"
-      :actresses="actresses"
-      :options-loading="optionsLoading"
-      :options-error="optionsError"
-      @saved="handleSaved"
-      @retry-options="reloadOptions"
-    />
 
     <VideoMovieDeleteModal
       v-model:open="deleteOpen"

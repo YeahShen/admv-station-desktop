@@ -66,14 +66,18 @@
     "quitApp": "readonly",
     "registerAppEventHandler": "readonly",
     "registerUpdaterIpc": "readonly",
+    "registerUploadHandler": "readonly",
     "registerUserEventHandler": "readonly",
+    "registerVideoMovieHandler": "readonly",
     "router": "readonly",
     "send": "readonly",
     "serve": "readonly",
     "setAppConfig": "readonly",
     "setClientId": "readonly",
+    "setVideoPoster": "readonly",
     "setupSingleInstance": "readonly",
     "storePositions": "readonly",
+    "takeVideoPoster": "readonly",
     "updateTask": "readonly",
     "windowArgs": "readonly"
   }

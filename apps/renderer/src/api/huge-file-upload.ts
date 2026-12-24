@@ -3,12 +3,15 @@ import { $request } from '~/composables/useRequest';
 
 export type HugeUploadFileType = 'VIDEO' | 'ZIP';
 
-export interface CreateUploadTaskInput {
-  file: File;
+interface CreateUploadTaskBaseInput {
   fileType: HugeUploadFileType;
   jsonData?: string;
   title?: string;
 }
+
+export type CreateUploadTaskInput =
+  | (CreateUploadTaskBaseInput & { file: File })
+  | (CreateUploadTaskBaseInput & { filePath: string; fileName: string; fileSize: number });
 
 interface CreateUploadTaskDto {
   jsonData: string;
@@ -65,31 +68,38 @@ function parseUploadTaskId(value: unknown): string {
  * 2. 通过 IPC 通知主进程入队，由主进程负责切片、并发上传与持久化。
  */
 export async function createUploadTask(input: CreateUploadTaskInput): Promise<string> {
-  const { file, fileType, jsonData = '', title } = input;
+  const { fileType, jsonData = '', title } = input;
+  const { filePath, fileName, fileSize } =
+    'file' in input
+      ? {
+          filePath: getLocalFilePath(input.file),
+          fileName: input.file.name,
+          fileSize: input.file.size,
+        }
+      : input;
 
-  if (file.size <= 0) {
+  if (fileSize <= 0) {
     throw new Error('文件内容为空，无法上传');
   }
-  if (file.name.length > MAX_FILE_NAME_LENGTH) {
+  if (fileName.length > MAX_FILE_NAME_LENGTH) {
     throw new Error(`文件名长度不能超过 ${MAX_FILE_NAME_LENGTH} 个字符`);
   }
 
-  const fileExt = getFileExt(file.name);
+  const fileExt = getFileExt(fileName);
 
   if (fileExt.length > MAX_FILE_EXT_LENGTH) {
     throw new Error(`文件扩展名长度不能超过 ${MAX_FILE_EXT_LENGTH} 个字符`);
   }
 
   const chunkSize = resolveChunkSize();
-  const filePath = getLocalFilePath(file);
   const dto: CreateUploadTaskDto = {
     jsonData,
     fileType,
-    fileName: file.name,
+    fileName,
     fileExt,
-    fileSize: file.size,
+    fileSize,
     chunkSize,
-    totalChunks: Math.ceil(file.size / chunkSize),
+    totalChunks: Math.ceil(fileSize / chunkSize),
   };
 
   const data = await $request<unknown>(`${RESOURCE}/create`, {
@@ -99,9 +109,9 @@ export async function createUploadTask(input: CreateUploadTaskInput): Promise<st
   const id = parseUploadTaskId(data);
   const payload: AddUploadTaskPayload = {
     id,
-    title: title ?? file.name,
+    title: title ?? fileName,
     filePath,
-    size: file.size,
+    size: fileSize,
     createdTime: Date.now(),
     fileType,
   };

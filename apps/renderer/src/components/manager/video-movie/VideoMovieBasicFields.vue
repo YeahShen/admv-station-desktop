@@ -53,8 +53,8 @@ const emit = defineEmits<{
 const fieldUi = {
   label: 'text-[13px] font-medium text-muted',
   container: 'mt-1.5',
-  // 错误文案绝对定位到字段下方的留白里：出现/消失都不会改变字段高度，后续字段不跳动。
-  error: 'absolute start-0 top-full mt-1 text-[12px] leading-[18px] whitespace-nowrap',
+  // 错误文案对齐到标签行右端：不占用表单高度，也不会压到下一项。
+  error: 'absolute end-0 -top-6 mt-0 text-[12px] leading-[18px] whitespace-nowrap',
 };
 
 const inputUi = {
@@ -76,33 +76,34 @@ const textareaUi = {
 
 <template>
   <div class="video-movie-basic-fields">
-    <VideoMovieVideoField
-      v-if="showVideo"
-      :file-name="videoFileName"
-      :error="videoError"
-      required
-      :disabled="disabled"
-      @pick="emit('pickVideo')"
-      @file="emit('videoFile', $event)"
-    />
+    <div class="video-movie-basic-fields__media">
+      <VideoMovieVideoField
+        v-if="showVideo"
+        :file-name="videoFileName"
+        :error="videoError"
+        required
+        :disabled="disabled"
+        @pick="emit('pickVideo')"
+        @file="emit('videoFile', $event)"
+      />
 
-    <VideoMovieCoverField
-      :preview-url="previewUrl"
-      :has-cover="hasCover"
-      :required="coverRequired"
-      :disabled="disabled"
-      :error="coverError"
-      :file-name="coverFileName"
-      @pick="emit('pickCover')"
-      @file="emit('coverFile', $event)"
-    />
+      <VideoMovieCoverField
+        :preview-url="previewUrl"
+        :has-cover="hasCover"
+        :required="coverRequired"
+        :disabled="disabled"
+        :error="coverError"
+        :file-name="coverFileName"
+        @pick="emit('pickCover')"
+        @file="emit('coverFile', $event)"
+      />
+    </div>
 
     <UFormField label="电影标题" name="title" required :ui="fieldUi">
       <UInput
         v-model="title"
         class="video-movie-basic-fields__title"
         name="title"
-        placeholder="请输入电影标题"
         autocomplete="off"
         :maxlength="MOVIE_TITLE_MAX_LENGTH"
         aria-required="true"
@@ -112,11 +113,10 @@ const textareaUi = {
       />
     </UFormField>
 
-    <UFormField label="描述" name="description" :ui="fieldUi">
+    <UFormField label="简介" name="description" :ui="fieldUi">
       <UTextarea
         v-model="description"
         name="description"
-        placeholder="电影简介或备注"
         autocomplete="off"
         :maxlength="MOVIE_DESCRIPTION_MAX_LENGTH"
         :rows="2"
@@ -186,7 +186,15 @@ const textareaUi = {
 .video-movie-basic-fields {
   display: flex;
   flex-direction: column;
-  gap: 18px;
+  gap: 16px;
+
+  &__media {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 16px;
+    // 给两张媒体卡片下方的错误提示留出位置，避免压到下一项。
+    margin-bottom: 8px;
+  }
 
   &__row {
     display: grid;

@@ -1,3 +1,4 @@
+import type { InjectionKey } from 'vue';
 import type { LanguageVo } from '~/api/language';
 import { fetchAllLanguages } from '~/api/language';
 import type { CountryVo } from '~/api/country';
@@ -120,3 +121,8 @@ export function useVideoMovieOptions() {
     reloadOptions: loadOptions,
   };
 }
+
+export type VideoMovieOptions = ReturnType<typeof useVideoMovieOptions>;
+
+/** 默认布局加载一次，电影管理页与全局新建/编辑抽屉共用同一份选项。 */
+export const videoMovieOptionsKey: InjectionKey<VideoMovieOptions> = Symbol('videoMovieOptions');

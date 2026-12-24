@@ -58,6 +58,14 @@ export function formatMovieText(value: unknown): string {
   return typeof value === 'string' && value.trim() ? value : '—';
 }
 
+/** 用不带扩展名的视频文件名作为默认电影标题。 */
+export function getMovieTitleFromVideoFileName(fileName: string): string {
+  const trimmed = fileName.trim();
+  const dotIndex = trimmed.lastIndexOf('.');
+  const title = dotIndex > 0 ? trimmed.slice(0, dotIndex) : trimmed;
+  return title.trim().slice(0, 255);
+}
+
 /** 后端 LocalDateTime 字符串转 datetime-local 输入框使用的分钟精度值。 */
 export function toMovieDateTimeInput(value: string): string {
   if (!value) return '';

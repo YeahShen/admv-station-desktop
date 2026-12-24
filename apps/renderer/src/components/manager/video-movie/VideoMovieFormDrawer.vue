@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import type { FormInputEvents } from '@nuxt/ui';
 import type { ActressVo } from '~/api/actress';
 import type { CountryVo } from '~/api/country';
 import { createUploadTask, getHugeFileUploadErrorMessage } from '~/api/huge-file-upload';
@@ -7,13 +8,19 @@ import type { VideoMosaicTypeVo } from '~/api/video-mosaic-type';
 import type { VideoPublisherVo } from '~/api/video-publisher';
 import type { VideoTagVo } from '~/api/video-tag';
 import type { VideoMovieVo } from '~/types/movie';
+import type { MovieVideoInitial } from '~/composables/useMovieVideoPicker';
 import type { VideoMovieFormSavedPayload } from '~/composables/useVideoMovieForm';
 import { useVideoMovieForm } from '~/composables/useVideoMovieForm';
 import { useVideoMovieFormItems } from '~/composables/useVideoMovieFormItems';
+import { getMovieTitleFromVideoFileName } from '~/utils/movie';
 import VideoMovieBasicFields from './VideoMovieBasicFields.vue';
 import VideoMovieTaxonomyFields from './VideoMovieTaxonomyFields.vue';
 
 const FORM_ID = 'video-movie-form';
+// UForm 在提交时会强制校验；空数组关闭 input、blur、change 的即时校验。
+const FORM_VALIDATE_ON: FormInputEvents[] = [];
+const basicSectionId = useId();
+const taxonomySectionId = useId();
 
 const open = defineModel<boolean>('open', { required: true });
 const {
@@ -26,6 +33,8 @@ const {
   actresses,
   optionsLoading = false,
   optionsError = '',
+  initialVideo = null,
+  initialCover = null,
 } = defineProps<{
   target: VideoMovieVo | null;
   languages: LanguageVo[];
@@ -36,6 +45,8 @@ const {
   actresses: ActressVo[];
   optionsLoading?: boolean;
   optionsError?: string;
+  initialVideo?: MovieVideoInitial | null;
+  initialCover?: File | null;
 }>();
 
 const emit = defineEmits<{
@@ -54,7 +65,7 @@ const {
   previewUrl,
   hasCover,
   drawerTitle,
-  videoFile,
+  videoDraft,
   videoError,
   videoFileName,
   resetForm,
@@ -62,12 +73,16 @@ const {
   acceptCoverFile,
   clearCoverError,
   acceptVideoFile,
+  acceptInitialVideo,
   clearVideoError,
   submit,
 } = useVideoMovieForm(() => target);
 
 const creatingUploadTask = ref(false);
 const busy = computed(() => submitting.value || creatingUploadTask.value);
+// 媒体文件校验由选择器计算，和表单字段一样只在点击保存后展示。
+const submittedCoverError = ref('');
+const submittedVideoError = ref('');
 
 const { languageItems, countryItems, mosaicTypeItems, publisherItems, tagItems, actressItems } =
   useVideoMovieFormItems(() => target, {
@@ -80,16 +95,22 @@ const { languageItems, countryItems, mosaicTypeItems, publisherItems, tagItems, 
   });
 
 const drawerUi = {
-  content: 'w-[720px] max-w-[calc(100vw-2rem)] h-full max-h-screen',
+  content: 'w-[800px] max-w-[calc(100vw-2rem)] h-full max-h-screen rounded-none',
   container: 'h-full min-h-0 w-full gap-0 overflow-hidden p-0',
-  header: 'shrink-0 border-b border-default px-6 py-4',
-  title: 'text-[15px] font-semibold',
-  body: 'min-h-0 flex-1 overflow-y-auto overscroll-contain px-6 py-5',
-  footer: 'shrink-0 flex-row items-center justify-end gap-2 border-t border-default px-6 py-4',
+  header: 'video-movie-drawer__header shrink-0 border-b border-default px-6 py-4',
+  title: 'text-[17px] font-semibold',
+  body: 'video-movie-drawer__body min-h-0 flex-1 overflow-y-auto overscroll-contain px-6 py-3.5',
+  footer:
+    'video-movie-drawer__footer shrink-0 flex-row items-center justify-end gap-2 border-t border-default px-6 py-4',
 };
 
 function focusTitleInput(): void {
   document.querySelector<HTMLElement>('.video-movie-basic-fields__title input')?.focus();
+}
+
+function syncSubmittedMediaErrors(): void {
+  submittedCoverError.value = coverError.value;
+  submittedVideoError.value = videoError.value;
 }
 
 watch(
@@ -98,6 +119,13 @@ watch(
     if (!isOpen) return;
 
     resetForm();
+    if (initialVideo) {
+      acceptInitialVideo(initialVideo);
+      if (!target) state.title = getMovieTitleFromVideoFileName(videoFileName.value);
+    }
+    if (initialCover) acceptCoverFile(initialCover);
+    submittedCoverError.value = '';
+    submittedVideoError.value = '';
     void nextTick(() => {
       // Reka UI 用焦点陷阱和 aria-hidden 把背景移出无障碍树，但不输出 aria-modal。
       document
@@ -113,6 +141,7 @@ async function handleSubmit(): Promise<void> {
   if (busy.value) return;
 
   const result = await submit();
+  syncSubmittedMediaErrors();
 
   if (!result) {
     if (videoError.value) {
@@ -124,17 +153,26 @@ async function handleSubmit(): Promise<void> {
   }
 
   if (result.mode === 'create') {
-    const file = videoFile.value;
+    const video = videoDraft.value;
 
-    if (file) {
+    if (video) {
       creatingUploadTask.value = true;
 
       try {
-        await createUploadTask({
-          file,
+        const task = {
           fileType: 'VIDEO',
           jsonData: JSON.stringify({ type: 'movie', id: result.id }),
-        });
+        } as const;
+        await createUploadTask(
+          video.file
+            ? { ...task, file: video.file }
+            : {
+                ...task,
+                filePath: video.filePath,
+                fileName: video.name,
+                fileSize: video.size,
+              },
+        );
       } catch (error: unknown) {
         toast.add({
           title: '上传任务创建失败',
@@ -164,6 +202,13 @@ async function handleSubmit(): Promise<void> {
     :ui="drawerUi"
     @after:enter="focusTitleInput"
   >
+    <template #title>
+      <span class="video-movie-drawer__title">
+        <span class="video-movie-drawer__title-mark" aria-hidden="true" />
+        {{ drawerTitle }}
+      </span>
+    </template>
+
     <template #body>
       <div v-if="submitError" class="video-movie-drawer__error" role="alert">
         <UIcon
@@ -197,47 +242,59 @@ async function handleSubmit(): Promise<void> {
         :id="FORM_ID"
         :state="state"
         :validate="validate"
+        :validate-on="FORM_VALIDATE_ON"
         :disabled="busy"
         :loading-auto="false"
         class="video-movie-form"
+        @error="syncSubmittedMediaErrors"
         @submit="handleSubmit"
       >
-        <VideoMovieBasicFields
-          v-model:title="state.title"
-          v-model:description="state.description"
-          v-model:language-id="state.languageId"
-          v-model:country-id="state.countryId"
-          v-model:rating="state.rating"
-          v-model:release-at="state.releaseAt"
-          :preview-url="previewUrl"
-          :has-cover="hasCover"
-          :cover-required="!target"
-          :disabled="busy"
-          :cover-error="coverError"
-          :cover-file-name="coverFileName"
-          :show-video="!target"
-          :video-error="videoError"
-          :video-file-name="videoFileName"
-          :language-items="languageItems"
-          :country-items="countryItems"
-          :options-loading="optionsLoading"
-          @pick-cover="clearCoverError"
-          @cover-file="acceptCoverFile"
-          @pick-video="clearVideoError"
-          @video-file="acceptVideoFile"
-        />
+        <section class="video-movie-form__section" :aria-labelledby="basicSectionId">
+          <h3 :id="basicSectionId" class="video-movie-form__section-title">影片资料</h3>
+          <div class="video-movie-form__section-body">
+            <VideoMovieBasicFields
+              v-model:title="state.title"
+              v-model:description="state.description"
+              v-model:language-id="state.languageId"
+              v-model:country-id="state.countryId"
+              v-model:rating="state.rating"
+              v-model:release-at="state.releaseAt"
+              :preview-url="previewUrl"
+              :has-cover="hasCover"
+              :cover-required="!target"
+              :disabled="busy"
+              :cover-error="submittedCoverError"
+              :cover-file-name="coverFileName"
+              :show-video="!target"
+              :video-error="submittedVideoError"
+              :video-file-name="videoFileName"
+              :language-items="languageItems"
+              :country-items="countryItems"
+              :options-loading="optionsLoading"
+              @pick-cover="clearCoverError"
+              @cover-file="acceptCoverFile"
+              @pick-video="clearVideoError"
+              @video-file="acceptVideoFile"
+            />
+          </div>
+        </section>
 
-        <VideoMovieTaxonomyFields
-          v-model:mosaic-type-id="state.mosaicTypeId"
-          v-model:publisher-id="state.publisherId"
-          v-model:tag-ids="state.tagIds"
-          v-model:actress-ids="state.actressIds"
-          :mosaic-items="mosaicTypeItems"
-          :publisher-items="publisherItems"
-          :tag-items="tagItems"
-          :actress-items="actressItems"
-          :options-loading="optionsLoading"
-        />
+        <section class="video-movie-form__section" :aria-labelledby="taxonomySectionId">
+          <h3 :id="taxonomySectionId" class="video-movie-form__section-title">归档分类</h3>
+          <div class="video-movie-form__section-body">
+            <VideoMovieTaxonomyFields
+              v-model:mosaic-type-id="state.mosaicTypeId"
+              v-model:publisher-id="state.publisherId"
+              v-model:tag-ids="state.tagIds"
+              v-model:actress-ids="state.actressIds"
+              :mosaic-items="mosaicTypeItems"
+              :publisher-items="publisherItems"
+              :tag-items="tagItems"
+              :actress-items="actressItems"
+              :options-loading="optionsLoading"
+            />
+          </div>
+        </section>
       </UForm>
     </template>
 
@@ -265,6 +322,47 @@ async function handleSubmit(): Promise<void> {
 </template>
 
 <style scoped lang="scss">
+:global(.video-movie-drawer__header) {
+  background-color: color-mix(in srgb, var(--ui-primary) 4%, var(--ui-bg));
+}
+
+:global(.video-movie-drawer__footer) {
+  background-color: color-mix(in srgb, var(--ui-text) 2%, var(--ui-bg));
+}
+
+:global(.video-movie-drawer__body) {
+  scrollbar-gutter: stable;
+  scrollbar-width: thin;
+  scrollbar-color: var(--ui-scrollbar-muted) transparent;
+}
+
+:global(.video-movie-drawer__body::-webkit-scrollbar) {
+  width: 8px;
+}
+
+:global(.video-movie-drawer__body::-webkit-scrollbar-thumb) {
+  border-radius: 4px;
+  background-color: var(--ui-scrollbar-muted);
+}
+
+:global(.video-movie-drawer__body::-webkit-scrollbar-thumb:hover) {
+  background-color: var(--ui-scrollbar-toned);
+}
+
+.video-movie-drawer__title {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.video-movie-drawer__title-mark {
+  flex: none;
+  width: 3px;
+  height: 18px;
+  border-radius: 999px;
+  background-color: var(--ui-primary);
+}
+
 .video-movie-drawer__error,
 .video-movie-drawer__warning {
   display: flex;
@@ -302,6 +400,56 @@ async function handleSubmit(): Promise<void> {
 .video-movie-form {
   display: flex;
   flex-direction: column;
-  gap: 18px;
+
+  &__section {
+    display: grid;
+    grid-template-columns: 72px minmax(0, 1fr);
+    column-gap: 16px;
+    align-items: start;
+
+    & + & {
+      margin-top: 14px;
+      padding-top: 12px;
+      border-top: 1px solid var(--ui-border);
+    }
+  }
+
+  &__section-title {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin: 0;
+    padding-top: 2px;
+    color: var(--ui-text-muted);
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    line-height: 1.5;
+    white-space: nowrap;
+
+    &::before {
+      content: '';
+      flex: none;
+      width: 3px;
+      height: 12px;
+      border-radius: 999px;
+      background-color: var(--ui-primary);
+    }
+  }
+
+  &__section-body {
+    min-width: 0;
+  }
+}
+
+@media (max-width: 760px) {
+  .video-movie-form__section {
+    grid-template-columns: minmax(0, 1fr);
+    row-gap: 12px;
+  }
+
+  .video-movie-form__section-title {
+    padding-top: 0;
+  }
 }
 </style>

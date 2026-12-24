@@ -54,25 +54,24 @@ function handleFileChange(event: Event): void {
         <img v-if="hasCover" :src="previewUrl" alt="封面预览" draggable="false" />
         <NuxtIcon v-else name="solar:gallery-circle-broken" :size="28" aria-hidden="true" />
       </div>
-      <div class="video-movie-cover-field__main">
-        <div class="video-movie-cover-field__actions">
-          <UButton
-            :label="hasCover ? '更换封面' : '选择封面'"
-            icon="solar:upload-minimalistic-outline"
-            color="neutral"
-            variant="outline"
-            size="sm"
-            class="video-movie-cover-field__choose"
-            :disabled="disabled"
-            @click="handlePick"
-          />
-        </div>
-        <p :id="hintId" class="video-movie-cover-field__hint">{{ MOVIE_COVER_HINT }}</p>
-        <p v-if="fileName" class="video-movie-cover-field__file-name" :title="fileName">
-          {{ fileName }}
-        </p>
+      <div class="video-movie-cover-field__actions">
+        <UButton
+          :label="hasCover ? '更换封面' : '选择封面'"
+          icon="solar:upload-minimalistic-outline"
+          color="neutral"
+          variant="outline"
+          size="sm"
+          class="video-movie-cover-field__choose"
+          :title="MOVIE_COVER_HINT"
+          :disabled="disabled"
+          @click="handlePick"
+        />
       </div>
+      <p class="video-movie-cover-field__file-name" :title="fileName || undefined">
+        {{ fileName }}
+      </p>
     </div>
+    <p :id="hintId" class="sr-only">{{ MOVIE_COVER_HINT }}</p>
     <input
       ref="fileInput"
       class="video-movie-cover-field__file"
@@ -106,9 +105,12 @@ function handleFileChange(event: Event): void {
   }
 
   &__panel {
-    display: flex;
+    display: grid;
+    // 首行固定为预览高度；文件名行常驻，封面或文件名变化都不改变卡片尺寸。
+    grid-template-columns: auto minmax(0, 1fr);
+    grid-template-rows: 58px 18px;
     align-items: center;
-    gap: 14px;
+    gap: 4px 14px;
     padding: 12px 14px;
     border: 1px solid var(--ui-border);
     border-radius: 12px;
@@ -128,11 +130,14 @@ function handleFileChange(event: Event): void {
 
   &__preview {
     display: inline-flex;
-    flex: 0 0 58px;
+    grid-column: 1;
+    grid-row: 1;
     align-items: center;
     justify-content: center;
-    width: 58px;
-    height: 76px;
+    justify-self: start;
+    // 309:174 按原 58px 高度等比缩放。
+    width: 103px;
+    aspect-ratio: 309 / 174;
     overflow: hidden;
     border-radius: 10px;
     background-color: color-mix(in srgb, var(--ui-primary) 10%, transparent);
@@ -153,27 +158,21 @@ function handleFileChange(event: Event): void {
     }
   }
 
-  &__main {
-    flex: 1;
-    min-width: 0;
-  }
-
   &__actions {
     display: flex;
     flex-wrap: wrap;
+    grid-column: 2;
+    grid-row: 1;
     align-items: center;
     gap: 8px;
-  }
-
-  &__hint {
-    margin: 6px 0 0;
-    color: var(--ui-text-dimmed);
-    font-size: 11px;
-    line-height: 1.5;
+    min-width: 0;
   }
 
   &__file-name {
-    margin: 4px 0 0;
+    grid-column: 1 / -1;
+    grid-row: 2;
+    min-width: 0;
+    margin: 0;
     overflow: hidden;
     color: var(--ui-text-muted);
     font-size: 12px;

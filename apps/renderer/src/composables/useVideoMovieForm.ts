@@ -61,8 +61,15 @@ export function useVideoMovieForm(target: MaybeRefOrGetter<VideoMovieVo | null>)
 
   const { coverFile, coverError, localPreviewUrl, resetCover, clearCoverError, acceptCoverFile } =
     useMovieCoverPicker();
-  const { videoFile, videoError, videoFileName, resetVideo, clearVideoError, acceptVideoFile } =
-    useMovieVideoPicker();
+  const {
+    videoDraft,
+    videoError,
+    videoFileName,
+    resetVideo,
+    clearVideoError,
+    acceptVideoFile,
+    acceptInitialVideo,
+  } = useMovieVideoPicker();
 
   const currentTarget = computed(() => toValue(target));
   const isEditing = computed(() => currentTarget.value !== null);
@@ -182,7 +189,7 @@ export function useVideoMovieForm(target: MaybeRefOrGetter<VideoMovieVo | null>)
     if (!current) {
       if (videoError.value) return null;
 
-      const video = videoFile.value;
+      const video = videoDraft.value;
       if (!video) {
         videoError.value = '请选择视频文件';
         return null;
@@ -265,7 +272,7 @@ export function useVideoMovieForm(target: MaybeRefOrGetter<VideoMovieVo | null>)
     previewUrl,
     hasCover,
     drawerTitle,
-    videoFile,
+    videoDraft,
     videoError,
     videoFileName,
     resetForm,
@@ -273,6 +280,7 @@ export function useVideoMovieForm(target: MaybeRefOrGetter<VideoMovieVo | null>)
     acceptCoverFile,
     clearCoverError,
     acceptVideoFile,
+    acceptInitialVideo,
     clearVideoError,
     submit,
   };
