@@ -26,6 +26,9 @@ const meta = computed(() => getUploadStatusMeta(task.status));
 const progress = computed(() => getUploadProgress(task));
 const uploadedSize = computed(() => getUploadedSize(task));
 const isFinished = computed(() => task.status === 'finish');
+const isActive = computed(
+  () => task.status === 'uploading' || task.status === 'checkChunk' || task.status === 'merge',
+);
 const fileIcon = computed(() => getUploadFileIcon(task));
 const canPause = computed(() => canPauseTask(task.status));
 const canStart = computed(() => canStartTask(task.status));
@@ -54,7 +57,7 @@ const percentClass = computed(() =>
 </script>
 
 <template>
-  <li class="transmission-task">
+  <li class="transmission-task" :class="{ 'is-active': isActive }">
     <span class="transmission-task__icon" aria-hidden="true">
       <UIcon :name="fileIcon" size="18" />
     </span>
@@ -149,11 +152,18 @@ const percentClass = computed(() =>
 .transmission-task {
   display: flex;
   align-items: flex-start;
-  gap: 12px;
-  padding: 12px 0;
+  gap: 8px;
+  padding: 12px;
+  border-radius: 10px;
+  background-color: color-mix(in srgb, var(--ui-text) 4%, transparent);
+  transition: background-color 140ms ease;
 
-  & + & {
-    border-top: 1px solid var(--ui-border);
+  &.is-active {
+    background-color: color-mix(in srgb, var(--ui-primary) 10%, transparent);
+  }
+
+  &.is-active .transmission-task__icon {
+    color: var(--ui-text-highlighted);
   }
 
   &__icon {
@@ -161,11 +171,11 @@ const percentClass = computed(() =>
     flex: none;
     align-items: center;
     justify-content: center;
-    width: 36px;
-    height: 36px;
-    border-radius: 10px;
-    background-color: color-mix(in srgb, var(--ui-text) 5%, transparent);
-    color: var(--ui-text-toned);
+    width: 20px;
+    height: 20px;
+    margin-top: 1px;
+    color: var(--ui-text-muted);
+    transition: color 140ms ease;
   }
 
   &__main {
@@ -235,9 +245,9 @@ const percentClass = computed(() =>
 
   &__percent {
     flex: none;
-    min-width: 34px;
+    min-width: 36px;
     color: var(--ui-text-highlighted);
-    font-size: 12px;
+    font-size: 13px;
     font-weight: 600;
     line-height: 1.4;
     text-align: right;
@@ -315,6 +325,8 @@ const percentClass = computed(() =>
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .transmission-task,
+  .transmission-task__icon,
   .transmission-task__fill,
   .transmission-task__percent {
     transition: none;

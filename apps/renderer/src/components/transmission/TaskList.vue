@@ -47,6 +47,9 @@ const emit = defineEmits<{
 
 <style scoped lang="scss">
 .transmission-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
   margin: 0;
   padding: 0;
   list-style: none;

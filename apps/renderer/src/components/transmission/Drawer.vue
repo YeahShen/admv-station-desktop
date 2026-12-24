@@ -20,7 +20,7 @@ const drawerUi = {
 };
 
 const tabsUi = {
-  root: 'w-full items-stretch gap-2',
+  root: 'w-full items-stretch gap-3',
   list: 'w-full items-center gap-5 border-b border-default p-0',
   indicator: 'h-0.5 -bottom-px rounded-full bg-primary',
   trigger: 'justify-start gap-1.5 px-0 pt-1 pb-2 outline-primary',
@@ -209,22 +209,25 @@ function handleDelete(id: string): void {
 
 <style scoped lang="scss">
 .transmission-skeleton {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+
   &__row {
     display: flex;
-    gap: 12px;
-    padding: 12px 0;
+    gap: 8px;
+    padding: 12px;
+    border-radius: 10px;
+    background-color: color-mix(in srgb, var(--ui-text) 3%, transparent);
     animation: transmission-skeleton-pulse 1.6s ease-in-out infinite;
-
-    & + & {
-      border-top: 1px solid var(--ui-border);
-    }
   }
 
   &__icon {
     flex: none;
-    width: 36px;
-    height: 36px;
-    border-radius: 10px;
+    width: 20px;
+    height: 20px;
+    margin-top: 2px;
+    border-radius: 6px;
     background-color: color-mix(in srgb, var(--ui-text) 7%, transparent);
   }
 

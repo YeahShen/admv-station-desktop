@@ -146,7 +146,7 @@ function onUploadStatus(message: IMessage) {
   log.debug(`[stomp] 收到上传状态推送：id=${id} status=${String(status)} rate=${String(rate)}`);
 
   // 推送内容不可信，状态白名单与 rate 合法性由 uploadManager.syncTask 统一校验
-  // uploadManager.syncTask(id, status, rate)
+  UploadManager.syncTask(id, status, rate);
 }
 
 function sendPing(instance: Client) {
