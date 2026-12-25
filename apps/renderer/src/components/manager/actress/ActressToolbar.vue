@@ -178,8 +178,8 @@ function clearKeyword(): void {
 
   &__clear {
     justify-content: center;
-    width: 20px;
-    height: 20px;
+    width: 24px;
+    height: 24px;
     padding: 0;
     border-radius: 999px;
   }

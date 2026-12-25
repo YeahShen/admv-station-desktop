@@ -1,25 +1,41 @@
 <script setup lang="ts">
-import type { OpenCreateMoviePayload } from '@admv-station/shared-types';
+import type {
+  OpenCreateMoviePayload,
+  OpenCreateSeriesPayload,
+  OpenCreateVlogPayload,
+} from '@admv-station/shared-types';
 import { SEND_EVENT } from '@admv-station/shared-types';
 import {
   MOVIE_VIDEO_ACCEPT,
   getVideoMovieErrorMessage,
   validateMovieVideo,
 } from '~/api/video-movie';
+import { getVideoSeriesErrorMessage } from '~/api/video-series';
+import { getVideoVlogErrorMessage } from '~/api/video-vlog';
 import VideoMovieFormDrawer from '~/components/manager/video-movie/VideoMovieFormDrawer.vue';
+import VideoSeriesFormDrawer from '~/components/manager/video-series/VideoSeriesFormDrawer.vue';
+import VideoVlogFormDrawer from '~/components/manager/video-vlog/VideoVlogFormDrawer.vue';
 import type { VideoMovieFormSavedPayload } from '~/composables/useVideoMovieForm';
-import { videoMovieOptionsKey, useVideoMovieOptions } from '~/composables/useVideoMovieOptions';
+import type { VideoSeriesFormSavedPayload } from '~/composables/useVideoSeriesForm';
+import type { VideoVlogFormSavedPayload } from '~/composables/useVideoVlogForm';
+import { useVideoFormOptions, videoFormOptionsKey } from '~/composables/useVideoFormOptions';
 import { useVideoMovieStore } from '~/stores/videoMovie';
+import { useVideoSeriesStore } from '~/stores/videoSeries';
+import { useVideoVlogStore } from '~/stores/videoVlog';
+import { getSeriesTitleFromVideoFileName } from '~/utils/series';
+import { getVlogTitleFromVideoFileName } from '~/utils/vlog';
 import {
   captureVideoFirstFrame,
   createVideoFrameCoverFile,
   createVideoFrameCoverFromBytes,
 } from '~/utils/video-poster';
 
-// 默认布局：主窗口的应用外壳，全局电影抽屉也挂在这里，悬浮窗上传视频可直接唤起。
+// 默认布局：主窗口的应用外壳，电影/剧集抽屉挂在这里，悬浮窗上传视频可直接唤起。
 const toast = useToast();
 const movieStore = useVideoMovieStore();
-const movieOptions = useVideoMovieOptions();
+const seriesStore = useVideoSeriesStore();
+const vlogStore = useVideoVlogStore();
+const videoOptions = useVideoFormOptions();
 const {
   languages,
   countries,
@@ -30,16 +46,27 @@ const {
   optionsLoading,
   optionsError,
   reloadOptions,
-} = movieOptions;
-provide(videoMovieOptionsKey, movieOptions);
+} = videoOptions;
+provide(videoFormOptionsKey, videoOptions);
 
 const createVideoInput = useTemplateRef<HTMLInputElement>('createVideoInput');
+const createVlogInput = useTemplateRef<HTMLInputElement>('createVlogInput');
 let offOpenCreateMovie: (() => void) | undefined;
+let offOpenCreateSeries: (() => void) | undefined;
+let offOpenCreateVlog: (() => void) | undefined;
 
 watch(
   () => movieStore.createPickRequest,
   () => {
     createVideoInput.value?.click();
+  },
+  { flush: 'sync' },
+);
+
+watch(
+  () => vlogStore.createPickRequest,
+  () => {
+    createVlogInput.value?.click();
   },
   { flush: 'sync' },
 );
@@ -61,6 +88,25 @@ async function handleCreateVideoChange(event: Event): Promise<void> {
   const frame = await captureVideoFirstFrame(file);
   const coverFile = frame ? createVideoFrameCoverFile(frame) : null;
   movieStore.openCreate({ kind: 'file', file }, coverFile);
+}
+
+async function handleCreateVlogChange(event: Event): Promise<void> {
+  const input = event.target;
+  if (!(input instanceof HTMLInputElement)) return;
+
+  const file = input.files?.[0] ?? null;
+  input.value = '';
+  if (!file) return;
+
+  const validation = validateMovieVideo(file);
+  if (validation) {
+    toast.add({ title: '无法新建 Vlog', description: validation, color: 'error' });
+    return;
+  }
+
+  const frame = await captureVideoFirstFrame(file);
+  const coverFile = frame ? createVideoFrameCoverFile(frame) : null;
+  vlogStore.openCreate({ kind: 'file', file }, coverFile);
 }
 
 async function openCreateFromPath(payload: OpenCreateMoviePayload): Promise<void> {
@@ -91,6 +137,57 @@ async function openCreateFromPath(payload: OpenCreateMoviePayload): Promise<void
   }
 }
 
+async function openCreateSeriesFromPath(payload: OpenCreateSeriesPayload): Promise<void> {
+  try {
+    const parsed = await window.electronAPI.parseFilePath(payload.filePath);
+    const fileInfo = { name: parsed.base, size: parsed.size, type: '' };
+    const validation = validateMovieVideo(fileInfo);
+    if (validation) throw new Error(validation);
+
+    const posterBytes = await window.electronAPI
+      .takeVideoPoster(payload.filePath)
+      .catch(() => null);
+    seriesStore.openCreate({
+      title: getSeriesTitleFromVideoFileName(parsed.base),
+      coverFile: createVideoFrameCoverFromBytes(posterBytes),
+    });
+  } catch (error: unknown) {
+    toast.add({
+      title: '无法新建剧集',
+      description: getVideoSeriesErrorMessage(error, '视频文件不可用'),
+      color: 'error',
+    });
+  }
+}
+
+async function openCreateVlogFromPath(payload: OpenCreateVlogPayload): Promise<void> {
+  try {
+    const parsed = await window.electronAPI.parseFilePath(payload.filePath);
+    const fileInfo = { name: parsed.base, size: parsed.size, type: '' };
+    const validation = validateMovieVideo(fileInfo);
+    if (validation) throw new Error(validation);
+
+    const posterBytes = await window.electronAPI
+      .takeVideoPoster(payload.filePath)
+      .catch(() => null);
+    vlogStore.openCreate(
+      {
+        kind: 'path',
+        filePath: parsed.path,
+        name: parsed.base,
+        size: parsed.size,
+      },
+      createVideoFrameCoverFromBytes(posterBytes),
+    );
+  } catch (error: unknown) {
+    toast.add({
+      title: '无法新建 Vlog',
+      description: getVideoVlogErrorMessage(error, '视频文件不可用'),
+      color: 'error',
+    });
+  }
+}
+
 function handleMovieSaved(payload: VideoMovieFormSavedPayload): void {
   toast.add({
     title: payload.mode === 'create' ? '已创建' : '已更新',
@@ -98,6 +195,24 @@ function handleMovieSaved(payload: VideoMovieFormSavedPayload): void {
     color: 'success',
   });
   movieStore.notifySaved(payload);
+}
+
+function handleSeriesSaved(payload: VideoSeriesFormSavedPayload): void {
+  toast.add({
+    title: payload.mode === 'create' ? '已创建' : '已更新',
+    description: payload.title,
+    color: 'success',
+  });
+  seriesStore.notifySaved(payload);
+}
+
+function handleVlogSaved(payload: VideoVlogFormSavedPayload): void {
+  toast.add({
+    title: payload.mode === 'create' ? '已创建' : '已更新',
+    description: payload.title,
+    color: 'success',
+  });
+  vlogStore.notifySaved(payload);
 }
 
 onMounted(() => {
@@ -109,10 +224,24 @@ onMounted(() => {
       if (payload?.filePath) void openCreateFromPath(payload);
     },
   );
+  offOpenCreateSeries = window.electronAPI.on<OpenCreateSeriesPayload>(
+    SEND_EVENT.OPEN_CREATE_SERIES,
+    (payload) => {
+      if (payload?.filePath) void openCreateSeriesFromPath(payload);
+    },
+  );
+  offOpenCreateVlog = window.electronAPI.on<OpenCreateVlogPayload>(
+    SEND_EVENT.OPEN_CREATE_VLOG,
+    (payload) => {
+      if (payload?.filePath) void openCreateVlogFromPath(payload);
+    },
+  );
 });
 
 onUnmounted(() => {
   offOpenCreateMovie?.();
+  offOpenCreateSeries?.();
+  offOpenCreateVlog?.();
 });
 </script>
 
@@ -148,6 +277,37 @@ onUnmounted(() => {
       @retry-options="reloadOptions"
     />
 
+    <VideoSeriesFormDrawer
+      :open="seriesStore.drawerOpen"
+      :target="seriesStore.drawerTarget"
+      :initial-title="seriesStore.initialTitle"
+      :initial-cover="seriesStore.initialCover"
+      :languages="languages"
+      :countries="countries"
+      :mosaic-types="mosaicTypes"
+      :publishers="publishers"
+      :tags="tags"
+      :actresses="actresses"
+      :options-loading="optionsLoading"
+      :options-error="optionsError"
+      @update:open="seriesStore.setDrawerOpen"
+      @saved="handleSeriesSaved"
+      @retry-options="reloadOptions"
+    />
+
+    <VideoVlogFormDrawer
+      :open="vlogStore.drawerOpen"
+      :target="vlogStore.drawerTarget"
+      :initial-video="vlogStore.initialVideo"
+      :initial-cover="vlogStore.initialCover"
+      :actresses="actresses"
+      :options-loading="optionsLoading"
+      :options-error="optionsError"
+      @update:open="vlogStore.setDrawerOpen"
+      @saved="handleVlogSaved"
+      @retry-options="reloadOptions"
+    />
+
     <input
       ref="createVideoInput"
       class="hidden"
@@ -156,6 +316,16 @@ onUnmounted(() => {
       tabindex="-1"
       aria-hidden="true"
       @change="handleCreateVideoChange"
+    />
+
+    <input
+      ref="createVlogInput"
+      class="hidden"
+      type="file"
+      :accept="MOVIE_VIDEO_ACCEPT"
+      tabindex="-1"
+      aria-hidden="true"
+      @change="handleCreateVlogChange"
     />
   </div>
 </template>

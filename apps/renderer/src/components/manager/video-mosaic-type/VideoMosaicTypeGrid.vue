@@ -91,9 +91,9 @@ const columnDefs: ColDef<VideoMosaicTypeVo>[] = [
   {
     headerName: '操作',
     colId: 'actions',
-    width: 104,
-    minWidth: 104,
-    maxWidth: 120,
+    width: 96,
+    minWidth: 96,
+    maxWidth: 96,
     resizable: false,
     cellRenderer: 'videoMosaicTypeActions',
     headerClass: 'video-mosaic-type-grid__actions-header',

@@ -95,8 +95,11 @@ const groups: ManagerGroup[] = [
 ];
 
 const totalEntries = computed(() =>
-  groups.reduce((total, group) => total + group.entries.length, 0),
+  // 总览入口不在 groups 里，计数时补上它，避免标题数字和链接数对不上。
+  groups.reduce((total, group) => total + group.entries.length, 1),
 );
+
+const isOverview = computed(() => route.path === '/manager' || route.path === '/manager/');
 
 /**
  * 一个入口可能对应多个路径前缀：单集页挂在 /manager/video/seriesEpisode，
@@ -115,6 +118,16 @@ const isActive = (entry: ManagerEntry) => {
       <span class="manager-menu__heading">管理</span>
       <span class="manager-menu__total">{{ totalEntries }} 项</span>
     </div>
+
+    <NuxtLink
+      to="/manager"
+      class="manager-menu__link"
+      :class="{ 'is-active': isOverview }"
+      :aria-current="isOverview ? 'page' : undefined"
+    >
+      <NuxtIcon name="solar:widget-5-broken" :size="16" class="manager-menu__icon" />
+      <span class="manager-menu__label">总览</span>
+    </NuxtLink>
 
     <section v-for="group in groups" :key="group.key" class="manager-menu__group">
       <h2 class="manager-menu__title">

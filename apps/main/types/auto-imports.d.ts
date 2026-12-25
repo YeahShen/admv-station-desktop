@@ -50,6 +50,7 @@ declare global {
   const getUpdateState: typeof import('../src/service/updater').getUpdateState
   const getUploadTask: typeof import('../src/service/upload/record').getUploadTask
   const getUserDataDir: typeof import('../src/service/userData').getUserDataDir
+  const handleUploadStatusMessage: typeof import('../src/service/longConnector').handleUploadStatusMessage
   const initAppConfig: typeof import('../src/service/app-config/index').initAppConfig
   const initAppServer: typeof import('../src/service/server/index').initAppServer
   const initAutoUpdater: typeof import('../src/service/updater').initAutoUpdater
@@ -65,12 +66,15 @@ declare global {
   const isPathHidden: typeof import('../src/service/server/send/send.utils').isPathHidden
   const isfloatWinHidden: typeof import('../src/window/float-window').isfloatWinHidden
   const loadFunction: typeof import('../src/utils/functionLoader').loadFunction
+  const parseUploadStatusPush: typeof import('../src/service/longConnector').parseUploadStatusPush
   const quitApp: typeof import('../src/service/tray').quitApp
   const registerAppEventHandler: typeof import('../src/service/ipc-handler/app').registerAppEventHandler
   const registerUpdaterIpc: typeof import('../src/service/updater').registerUpdaterIpc
   const registerUploadHandler: typeof import('../src/service/ipc-handler/upload').registerUploadHandler
   const registerUserEventHandler: typeof import('../src/service/ipc-handler/user').registerUserEventHandler
   const registerVideoMovieHandler: typeof import('../src/service/ipc-handler/video-movie').registerVideoMovieHandler
+  const registerVideoSeriesHandler: typeof import('../src/service/ipc-handler/video-series').registerVideoSeriesHandler
+  const registerVideoVlogHandler: typeof import('../src/service/ipc-handler/video-vlog').registerVideoVlogHandler
   const router: typeof import('../src/service/server/receive').router
   const send: typeof import('../src/service/server/send/index').send
   const serve: typeof import('../src/service/server/send/serve').serve
@@ -88,6 +92,9 @@ declare global {
   // @ts-ignore
   export type { Auth } from '../src/service/auth'
   import('../src/service/auth')
+  // @ts-ignore
+  export type { UploadStatusUpdate } from '../src/service/longConnector'
+  import('../src/service/longConnector')
   // @ts-ignore
   export type { SendOptions } from '../src/service/server/send/type'
   import('../src/service/server/send/type')

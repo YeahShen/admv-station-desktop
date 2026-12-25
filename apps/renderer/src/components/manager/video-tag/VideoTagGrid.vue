@@ -147,9 +147,9 @@ const columnDefs: ColDef<VideoTagVo>[] = [
   {
     headerName: '操作',
     colId: 'actions',
-    width: 104,
-    minWidth: 104,
-    maxWidth: 120,
+    width: 96,
+    minWidth: 96,
+    maxWidth: 96,
     resizable: false,
     cellRenderer: 'videoTagActions',
     headerClass: 'video-tag-grid__actions-header',

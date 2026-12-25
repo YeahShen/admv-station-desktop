@@ -1,16 +1,16 @@
 import type { InjectionKey } from 'vue';
-import type { LanguageVo } from '~/api/language';
-import { fetchAllLanguages } from '~/api/language';
+import type { ActressVo } from '~/api/actress';
+import { fetchActressPage } from '~/api/actress';
 import type { CountryVo } from '~/api/country';
 import { fetchAllCountries } from '~/api/country';
+import type { LanguageVo } from '~/api/language';
+import { fetchAllLanguages } from '~/api/language';
 import type { VideoMosaicTypeVo } from '~/api/video-mosaic-type';
 import { fetchVideoMosaicTypePage } from '~/api/video-mosaic-type';
 import type { VideoPublisherVo } from '~/api/video-publisher';
 import { fetchVideoPublisherPage } from '~/api/video-publisher';
 import type { VideoTagVo } from '~/api/video-tag';
 import { fetchVideoTagPage } from '~/api/video-tag';
-import type { ActressVo } from '~/api/actress';
-import { fetchActressPage } from '~/api/actress';
 import { getVideoMovieErrorMessage } from '~/api/video-movie';
 
 const PAGE_SIZE = 100;
@@ -42,8 +42,8 @@ async function collectPages<T>(
   return collected;
 }
 
-/** 电影筛选和表单共用的语言、国家、马赛克类型、发行商、标签与演员选项。 */
-export function useVideoMovieOptions() {
+/** 电影与剧集筛选和表单共用的语言、国家、马赛克类型、发行商、标签与演员选项。 */
+export function useVideoFormOptions() {
   const languages = ref<LanguageVo[]>([]);
   const countries = ref<CountryVo[]>([]);
   const mosaicTypes = ref<VideoMosaicTypeVo[]>([]);
@@ -122,7 +122,7 @@ export function useVideoMovieOptions() {
   };
 }
 
-export type VideoMovieOptions = ReturnType<typeof useVideoMovieOptions>;
+export type VideoFormOptions = ReturnType<typeof useVideoFormOptions>;
 
-/** 默认布局加载一次，电影管理页与全局新建/编辑抽屉共用同一份选项。 */
-export const videoMovieOptionsKey: InjectionKey<VideoMovieOptions> = Symbol('videoMovieOptions');
+/** 默认布局加载一次，电影与剧集的新建/编辑抽屉和筛选栏共用同一份选项。 */
+export const videoFormOptionsKey: InjectionKey<VideoFormOptions> = Symbol('videoFormOptions');

@@ -25,6 +25,8 @@ export enum ON_EVENT {
   ADD_UPLOAD_TASK = 'upload:add-upload-task',
 
   OPEN_CREATE_MOVIE = 'video-movie:open-create',
+  OPEN_CREATE_SERIES = 'video-series:open-create',
+  OPEN_CREATE_VLOG = 'video-vlog:open-create',
 }
 
 /** 渲染进程 → 主进程：请求 / 响应（ipcMain.handle） */
@@ -57,10 +59,22 @@ export enum SEND_EVENT {
   VIDEO_INFO = 'mda:video-info',
 
   OPEN_CREATE_MOVIE = 'video-movie:open-create',
+  OPEN_CREATE_SERIES = 'video-series:open-create',
+  OPEN_CREATE_VLOG = 'video-vlog:open-create',
 }
 
 /** 悬浮窗发起「上传视频」时，主窗口新建电影抽屉需要的本地文件路径。 */
 export interface OpenCreateMoviePayload {
+  filePath: string;
+}
+
+/** 悬浮窗发起「上传至合集」时，主窗口新建剧集抽屉需要的本地文件路径。 */
+export interface OpenCreateSeriesPayload {
+  filePath: string;
+}
+
+/** 悬浮窗发起「上传至Vlog」时，主窗口新建 Vlog 抽屉需要的本地文件路径。 */
+export interface OpenCreateVlogPayload {
   filePath: string;
 }
 

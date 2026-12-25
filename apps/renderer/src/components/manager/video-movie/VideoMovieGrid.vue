@@ -70,14 +70,14 @@ const columnDefs: ColDef<VideoMovieVo>[] = [
     headerName: '电影',
     colId: 'movie',
     flex: 1,
-    minWidth: 230,
+    minWidth: 220,
     cellRenderer: 'videoMovieTitle',
   },
   {
     headerName: '分类',
     colId: 'classification',
-    width: 186,
-    minWidth: 178,
+    width: 180,
+    minWidth: 160,
     valueGetter: ({ data }) =>
       [data?.language?.name, data?.country?.name, data?.mosaicType?.title, data?.publisher?.name]
         .filter((text) => Boolean(text))
@@ -96,38 +96,38 @@ const columnDefs: ColDef<VideoMovieVo>[] = [
   {
     headerName: '状态',
     field: 'status',
-    width: 84,
-    minWidth: 78,
+    width: 92,
+    minWidth: 82,
     cellRenderer: 'videoMovieStatus',
   },
   {
     headerName: '上映日期',
     field: 'releaseAt',
-    width: 108,
-    minWidth: 100,
+    width: 112,
+    minWidth: 104,
     valueFormatter: ({ value }) => formatMovieDate(value),
   },
   {
     headerName: '标签',
     colId: 'tags',
-    width: 140,
-    minWidth: 130,
+    width: 128,
+    minWidth: 112,
     valueGetter: ({ data }) => data?.tags.map((tag) => tag.title).join('，') ?? '',
     cellRenderer: 'videoMovieTags',
   },
   {
     headerName: '演员',
     colId: 'actresses',
-    width: 148,
-    minWidth: 138,
+    width: 128,
+    minWidth: 112,
     valueGetter: ({ data }) => data?.actresses.map((actress) => actress.name).join('，') ?? '',
     cellRenderer: 'videoMovieActresses',
   },
   {
     headerName: '操作',
     colId: 'actions',
-    width: 84,
-    minWidth: 80,
+    width: 96,
+    minWidth: 96,
     maxWidth: 96,
     resizable: false,
     cellRenderer: 'videoMovieActions',
@@ -255,7 +255,7 @@ const gridState = computed<GridState | null>(() => {
     color: var(--ui-text-highlighted);
     font-size: 12px;
     font-variant-numeric: tabular-nums;
-    font-weight: 600;
+    font-weight: 500;
     text-align: right;
   }
 

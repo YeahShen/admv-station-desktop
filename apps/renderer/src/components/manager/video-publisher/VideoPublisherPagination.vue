@@ -182,11 +182,11 @@ function handlePageSizeChange(value: unknown): void {
     flex: none;
     align-items: center;
     justify-content: center;
-    width: 26px;
-    height: 26px;
+    width: 28px;
+    height: 28px;
     padding: 0;
     border: 0;
-    border-radius: 7px;
+    border-radius: 8px;
     background-color: transparent;
     color: var(--ui-text-muted);
     font-size: 12px;
@@ -224,7 +224,7 @@ function handlePageSizeChange(value: unknown): void {
     align-items: center;
     justify-content: center;
     width: 16px;
-    height: 26px;
+    height: 28px;
     color: var(--ui-text-dimmed);
     font-size: 12px;
     line-height: 1;

@@ -7,7 +7,7 @@ import type { VideoMovieFormSavedPayload } from '~/composables/useVideoMovieForm
 import { useVideoMovieDialogs } from '~/composables/useVideoMovieDialogs';
 import { useVideoMovieFilters } from '~/composables/useVideoMovieFilters';
 import { useVideoMovieList } from '~/composables/useVideoMovieList';
-import { videoMovieOptionsKey } from '~/composables/useVideoMovieOptions';
+import { videoFormOptionsKey } from '~/composables/useVideoFormOptions';
 import { useVideoMovieStore } from '~/stores/videoMovie';
 import type { VideoMovieVo } from '~/types/movie';
 
@@ -35,7 +35,7 @@ const {
   goToPage,
   changePageSize,
 } = useVideoMovieList();
-const movieOptions = inject(videoMovieOptionsKey);
+const movieOptions = inject(videoFormOptionsKey);
 if (!movieOptions) throw new Error('电影表单选项未初始化');
 const {
   languages,

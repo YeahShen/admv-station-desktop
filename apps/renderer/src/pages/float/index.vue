@@ -83,16 +83,35 @@ const menuItems = [
   },
   {
     icon: 'amy:video-library-broken',
-    label: '上传视频至合集',
-    select: () => {
-      open('error', 'xxxxxx');
-      // showMenu.value = false
+    label: '上传至合集',
+    select: async () => {
+      const file = files.value?.[0];
+
+      if (!file) return;
+
+      const path = window.electronAPI.getPathForFile(file);
+
+      if (!path) return;
+
+      await posterReady;
+      window.electronAPI.send(ON_EVENT.OPEN_CREATE_SERIES, path);
+      showMenu.value = false;
     },
   },
   {
     icon: 'amy:chat-round-video-line-duotone',
-    label: '上传至相册',
-    select: () => {
+    label: '上传至Vlog',
+    select: async () => {
+      const file = files.value?.[0];
+
+      if (!file) return;
+
+      const path = window.electronAPI.getPathForFile(file);
+
+      if (!path) return;
+
+      await posterReady;
+      window.electronAPI.send(ON_EVENT.OPEN_CREATE_VLOG, path);
       showMenu.value = false;
     },
   },

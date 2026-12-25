@@ -1,6 +1,6 @@
 import { Client, type IFrame, type IMessage } from '@stomp/stompjs';
 import log from 'electron-log';
-// import { uploadManager } from './upload/manager'
+import { UploadManager } from './upload/manager';
 
 /**
  * STOMP 长连接。契约见 server/docs/websocket-integration.md。
@@ -57,12 +57,23 @@ interface NoticePayload {
 }
 
 interface UploadStatusPayload {
+  /** 兼容带包裹层的 uploadStatus({ type, data }) 消息。 */
   type?: string;
   data?: {
     id?: unknown;
     status?: unknown;
     rate?: unknown;
   };
+  /** 服务端当前发送的 MergeProgressDto：taskId / status / progress(0~100 字符串)。 */
+  taskId?: unknown;
+  status?: unknown;
+  progress?: unknown;
+}
+
+export interface UploadStatusUpdate {
+  id: string;
+  status: unknown;
+  rate: number | undefined;
 }
 
 let client: Client | null = null;
@@ -134,19 +145,51 @@ function onNotice(message: IMessage) {
   log.info(`[stomp] notice ${payload.id ?? ''} ${payload.type ?? ''} ${payload.title ?? ''}`);
 }
 
+function parseProgressNumber(value: unknown): number | undefined {
+  const numeric =
+    typeof value === 'number'
+      ? value
+      : typeof value === 'string' && value.trim()
+        ? Number(value)
+        : Number.NaN;
+
+  return Number.isFinite(numeric) ? numeric : undefined;
+}
+
+/** 解析服务端上传状态推送；同时兼容 MergeProgressDto 与旧 uploadStatus 包裹格式。 */
+export function parseUploadStatusPush(body: string): UploadStatusUpdate | null {
+  const payload = parseJson<UploadStatusPayload>(body);
+  if (!payload || typeof payload !== 'object') return null;
+
+  const wrapped = payload.type === 'uploadStatus';
+  const id = wrapped ? payload.data?.id : payload.taskId;
+  const normalizedId = typeof id === 'string' ? id.trim() : '';
+  if (!normalizedId) return null;
+
+  const status = wrapped ? payload.data?.status : payload.status;
+  const rawRate = wrapped ? payload.data?.rate : payload.progress;
+
+  return { id: normalizedId, status, rate: parseProgressNumber(rawRate) };
+}
+
+/** STOMP 上传状态帧入口：解析后交给 UploadManager 做状态白名单校验与任务同步。 */
+export function handleUploadStatusMessage(body: string): void {
+  const update = parseUploadStatusPush(body);
+  if (!update) {
+    log.warn('[stomp] 上传状态帧格式无效，已忽略');
+    return;
+  }
+
+  log.debug(
+    `[stomp] 收到上传状态推送：id=${update.id} status=${String(update.status)} rate=${String(update.rate)}`,
+  );
+
+  // 推送内容不可信，状态白名单与 rate 合法性由 UploadManager.syncTask 统一校验
+  UploadManager.syncTask(update.id, update.status, update.rate);
+}
+
 function onUploadStatus(message: IMessage) {
-  const payload = parseJson<UploadStatusPayload>(message.body);
-
-  if (payload?.type !== 'uploadStatus') return;
-
-  const { id, status, rate } = payload.data ?? {};
-
-  if (typeof id !== 'string') return;
-
-  log.debug(`[stomp] 收到上传状态推送：id=${id} status=${String(status)} rate=${String(rate)}`);
-
-  // 推送内容不可信，状态白名单与 rate 合法性由 uploadManager.syncTask 统一校验
-  UploadManager.syncTask(id, status, rate);
+  handleUploadStatusMessage(message.body);
 }
 
 function sendPing(instance: Client) {

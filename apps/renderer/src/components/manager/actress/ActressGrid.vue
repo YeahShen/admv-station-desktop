@@ -138,7 +138,7 @@ const columnDefs: ColDef<ActressVo>[] = [
     colId: 'actions',
     width: 96,
     minWidth: 96,
-    maxWidth: 112,
+    maxWidth: 96,
     resizable: false,
     cellRenderer: 'actressActions',
     headerClass: 'actress-grid__actions-header',

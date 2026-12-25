@@ -54,10 +54,10 @@ const emit = defineEmits<{
   height: 100%;
 
   &__button {
-    width: 26px;
-    height: 26px;
+    width: 28px;
+    height: 28px;
     padding: 0;
-    border-radius: 7px;
+    border-radius: 8px;
     justify-content: center;
 
     &:focus-visible {

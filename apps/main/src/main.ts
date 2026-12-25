@@ -4,6 +4,8 @@ import { enableCompileCache } from 'node:module';
 import { v4 } from 'uuid';
 import { registerUploadHandler } from './service/ipc-handler/upload';
 import { registerVideoMovieHandler } from './service/ipc-handler/video-movie';
+import { registerVideoSeriesHandler } from './service/ipc-handler/video-series';
+import { registerVideoVlogHandler } from './service/ipc-handler/video-vlog';
 import { UploadManager } from './service/upload/manager';
 
 app.commandLine.appendSwitch('--no-proxy-server');
@@ -54,6 +56,8 @@ app.whenReady().then(async () => {
   registerUserEventHandler();
   registerUploadHandler();
   registerVideoMovieHandler();
+  registerVideoSeriesHandler();
+  registerVideoVlogHandler();
 
   if (app.isPackaged) {
     initAppServer();
