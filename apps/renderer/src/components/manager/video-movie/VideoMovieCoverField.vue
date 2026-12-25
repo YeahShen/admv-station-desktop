@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { MOVIE_COVER_ACCEPT, MOVIE_COVER_HINT } from '~/api/video-movie';
+import ImagePreview from '~/components/av/ImagePreview.vue';
 
 const {
   previewUrl,
@@ -23,6 +24,7 @@ const emit = defineEmits<{
 }>();
 
 const fileInput = useTemplateRef('fileInput');
+const previewOpen = ref(false);
 const hintId = useId();
 const errorId = useId();
 
@@ -50,10 +52,18 @@ function handleFileChange(event: Event): void {
       >
     </legend>
     <div class="video-movie-cover-field__panel" :class="{ 'has-error': Boolean(error) }">
-      <div class="video-movie-cover-field__preview" :class="{ 'is-empty': !hasCover }">
-        <img v-if="hasCover" :src="previewUrl" alt="封面预览" draggable="false" />
-        <NuxtIcon v-else name="solar:gallery-circle-broken" :size="28" aria-hidden="true" />
-      </div>
+      <button
+        v-if="hasCover"
+        type="button"
+        class="video-movie-cover-field__preview is-previewable"
+        aria-label="预览封面"
+        @click="previewOpen = true"
+      >
+        <img :src="previewUrl" alt="" draggable="false" />
+      </button>
+      <span v-else class="video-movie-cover-field__preview is-empty">
+        <NuxtIcon name="solar:gallery-circle-broken" :size="28" aria-hidden="true" />
+      </span>
       <div class="video-movie-cover-field__actions">
         <UButton
           :label="hasCover ? '更换封面' : '选择封面'"
@@ -84,6 +94,7 @@ function handleFileChange(event: Event): void {
     <p v-if="error" :id="errorId" class="video-movie-cover-field__error" role="alert">
       {{ error }}
     </p>
+    <ImagePreview v-model:open="previewOpen" :src="previewUrl" alt="封面预览" />
   </fieldset>
 </template>
 
@@ -143,11 +154,29 @@ function handleFileChange(event: Event): void {
     background-color: color-mix(in srgb, var(--ui-primary) 10%, transparent);
     box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--ui-primary) 34%, transparent);
     color: color-mix(in srgb, var(--ui-primary) 55%, var(--ui-text-highlighted));
+    transition: box-shadow 140ms ease;
 
     &.is-empty {
       background-color: color-mix(in srgb, var(--ui-text) 5%, transparent);
       box-shadow: inset 0 0 0 1px var(--ui-border);
       color: var(--ui-text-dimmed);
+    }
+
+    &.is-previewable {
+      padding: 0;
+      border: 0;
+      cursor: zoom-in;
+
+      &:hover {
+        box-shadow:
+          inset 0 0 0 1px color-mix(in srgb, var(--ui-primary) 60%, transparent),
+          0 0 0 2px color-mix(in srgb, var(--ui-primary) 16%, transparent);
+      }
+
+      &:focus-visible {
+        outline: 2px solid var(--ui-primary);
+        outline-offset: 2px;
+      }
     }
 
     img {
@@ -198,7 +227,8 @@ function handleFileChange(event: Event): void {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .video-movie-cover-field__panel {
+  .video-movie-cover-field__panel,
+  .video-movie-cover-field__preview {
     transition: none;
   }
 }

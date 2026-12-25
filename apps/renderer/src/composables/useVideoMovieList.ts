@@ -1,5 +1,7 @@
 import type { VideoMovieVo } from '~/types/movie';
 import { fetchVideoMoviePage, getVideoMovieErrorMessage } from '~/api/video-movie';
+import type { ManagerListCacheSnapshot } from '~/stores/managerListCache';
+import { MANAGER_LIST_CACHE_KEYS, useManagerListCacheStore } from '~/stores/managerListCache';
 
 export type VideoMovieListStatus = 'loading' | 'ready' | 'error';
 
@@ -15,19 +17,24 @@ export interface MovieListFilters {
 const DEFAULT_PAGE_SIZE = 10;
 
 export function useVideoMovieList() {
-  const records = ref<VideoMovieVo[]>([]);
-  const status = ref<VideoMovieListStatus>('loading');
+  const listCache = useManagerListCacheStore();
+  const cached = listCache.read<ManagerListCacheSnapshot<VideoMovieVo, MovieListFilters>>(
+    MANAGER_LIST_CACHE_KEYS.movie,
+  );
+
+  const records = ref<VideoMovieVo[]>(cached ? [...cached.records] : []);
+  const status = ref<VideoMovieListStatus>(cached ? 'ready' : 'loading');
   const errorMessage = ref('');
-  const keyword = ref('');
-  const languageId = ref('');
-  const countryId = ref('');
-  const mosaicTypeId = ref('');
-  const publisherId = ref('');
-  const statusFilter = ref('');
-  const pageNumber = ref(1);
-  const pageSize = ref(DEFAULT_PAGE_SIZE);
-  const totalRow = ref(0);
-  const totalPage = ref(0);
+  const keyword = ref(cached?.filters.keyword ?? '');
+  const languageId = ref(cached?.filters.languageId ?? '');
+  const countryId = ref(cached?.filters.countryId ?? '');
+  const mosaicTypeId = ref(cached?.filters.mosaicTypeId ?? '');
+  const publisherId = ref(cached?.filters.publisherId ?? '');
+  const statusFilter = ref(cached?.filters.status ?? '');
+  const pageNumber = ref(cached?.pageNumber ?? 1);
+  const pageSize = ref(cached?.pageSize ?? DEFAULT_PAGE_SIZE);
+  const totalRow = ref(cached?.totalRow ?? 0);
+  const totalPage = ref(cached?.totalPage ?? 0);
 
   const hasFilter = computed(() =>
     Boolean(
@@ -66,6 +73,24 @@ export function useVideoMovieList() {
       totalRow.value = page.totalRow;
       totalPage.value = page.totalPage;
       status.value = 'ready';
+      listCache.write<ManagerListCacheSnapshot<VideoMovieVo, MovieListFilters>>(
+        MANAGER_LIST_CACHE_KEYS.movie,
+        {
+          records: [...page.records],
+          filters: {
+            keyword: keyword.value,
+            languageId: languageId.value,
+            countryId: countryId.value,
+            mosaicTypeId: mosaicTypeId.value,
+            publisherId: publisherId.value,
+            status: statusFilter.value,
+          },
+          pageNumber: pageNumber.value,
+          pageSize: pageSize.value,
+          totalRow: page.totalRow,
+          totalPage: page.totalPage,
+        },
+      );
     } catch (error: unknown) {
       if (requestId !== latestRequestId) return;
 
@@ -126,7 +151,7 @@ export function useVideoMovieList() {
   }
 
   onMounted(() => {
-    void loadMovies();
+    if (!cached) void loadMovies();
   });
 
   onScopeDispose(() => {

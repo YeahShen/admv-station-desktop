@@ -1,19 +1,26 @@
 import type { VideoMosaicTypeVo } from '~/api/video-mosaic-type';
 import { fetchVideoMosaicTypePage, getVideoMosaicTypeErrorMessage } from '~/api/video-mosaic-type';
+import type { ManagerListCacheSnapshot } from '~/stores/managerListCache';
+import { MANAGER_LIST_CACHE_KEYS, useManagerListCacheStore } from '~/stores/managerListCache';
 
 export type VideoMosaicTypeListStatus = 'loading' | 'ready' | 'error';
 
 const DEFAULT_PAGE_SIZE = 10;
 
 export function useVideoMosaicTypeList() {
-  const records = ref<VideoMosaicTypeVo[]>([]);
-  const status = ref<VideoMosaicTypeListStatus>('loading');
+  const listCache = useManagerListCacheStore();
+  const cached = listCache.read<ManagerListCacheSnapshot<VideoMosaicTypeVo, { keyword: string }>>(
+    MANAGER_LIST_CACHE_KEYS.mosaicType,
+  );
+
+  const records = ref<VideoMosaicTypeVo[]>(cached ? [...cached.records] : []);
+  const status = ref<VideoMosaicTypeListStatus>(cached ? 'ready' : 'loading');
   const errorMessage = ref('');
-  const keyword = ref('');
-  const pageNumber = ref(1);
-  const pageSize = ref(DEFAULT_PAGE_SIZE);
-  const totalRow = ref(0);
-  const totalPage = ref(0);
+  const keyword = ref(cached?.filters.keyword ?? '');
+  const pageNumber = ref(cached?.pageNumber ?? 1);
+  const pageSize = ref(cached?.pageSize ?? DEFAULT_PAGE_SIZE);
+  const totalRow = ref(cached?.totalRow ?? 0);
+  const totalPage = ref(cached?.totalPage ?? 0);
 
   const hasFilter = computed(() => keyword.value.length > 0);
 
@@ -38,6 +45,17 @@ export function useVideoMosaicTypeList() {
       totalRow.value = page.totalRow;
       totalPage.value = page.totalPage;
       status.value = 'ready';
+      listCache.write<ManagerListCacheSnapshot<VideoMosaicTypeVo, { keyword: string }>>(
+        MANAGER_LIST_CACHE_KEYS.mosaicType,
+        {
+          records: [...page.records],
+          filters: { keyword: keyword.value },
+          pageNumber: pageNumber.value,
+          pageSize: pageSize.value,
+          totalRow: page.totalRow,
+          totalPage: page.totalPage,
+        },
+      );
     } catch (error: unknown) {
       if (requestId !== latestRequestId) return;
 
@@ -88,7 +106,7 @@ export function useVideoMosaicTypeList() {
   }
 
   onMounted(() => {
-    void loadTypes();
+    if (!cached) void loadTypes();
   });
 
   onScopeDispose(() => {

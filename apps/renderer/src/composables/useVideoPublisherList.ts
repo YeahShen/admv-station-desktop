@@ -1,19 +1,26 @@
 import type { VideoPublisherVo } from '~/api/video-publisher';
 import { fetchVideoPublisherPage, getVideoPublisherErrorMessage } from '~/api/video-publisher';
+import type { ManagerListCacheSnapshot } from '~/stores/managerListCache';
+import { MANAGER_LIST_CACHE_KEYS, useManagerListCacheStore } from '~/stores/managerListCache';
 
 export type VideoPublisherListStatus = 'loading' | 'ready' | 'error';
 
 const DEFAULT_PAGE_SIZE = 10;
 
 export function useVideoPublisherList() {
-  const records = ref<VideoPublisherVo[]>([]);
-  const status = ref<VideoPublisherListStatus>('loading');
+  const listCache = useManagerListCacheStore();
+  const cached = listCache.read<ManagerListCacheSnapshot<VideoPublisherVo, { keyword: string }>>(
+    MANAGER_LIST_CACHE_KEYS.publisher,
+  );
+
+  const records = ref<VideoPublisherVo[]>(cached ? [...cached.records] : []);
+  const status = ref<VideoPublisherListStatus>(cached ? 'ready' : 'loading');
   const errorMessage = ref('');
-  const keyword = ref('');
-  const pageNumber = ref(1);
-  const pageSize = ref(DEFAULT_PAGE_SIZE);
-  const totalRow = ref(0);
-  const totalPage = ref(0);
+  const keyword = ref(cached?.filters.keyword ?? '');
+  const pageNumber = ref(cached?.pageNumber ?? 1);
+  const pageSize = ref(cached?.pageSize ?? DEFAULT_PAGE_SIZE);
+  const totalRow = ref(cached?.totalRow ?? 0);
+  const totalPage = ref(cached?.totalPage ?? 0);
 
   const hasFilter = computed(() => keyword.value.length > 0);
 
@@ -38,6 +45,17 @@ export function useVideoPublisherList() {
       totalRow.value = page.totalRow;
       totalPage.value = page.totalPage;
       status.value = 'ready';
+      listCache.write<ManagerListCacheSnapshot<VideoPublisherVo, { keyword: string }>>(
+        MANAGER_LIST_CACHE_KEYS.publisher,
+        {
+          records: [...page.records],
+          filters: { keyword: keyword.value },
+          pageNumber: pageNumber.value,
+          pageSize: pageSize.value,
+          totalRow: page.totalRow,
+          totalPage: page.totalPage,
+        },
+      );
     } catch (error: unknown) {
       if (requestId !== latestRequestId) return;
 
@@ -88,7 +106,7 @@ export function useVideoPublisherList() {
   }
 
   onMounted(() => {
-    void loadPublishers();
+    if (!cached) void loadPublishers();
   });
 
   onScopeDispose(() => {

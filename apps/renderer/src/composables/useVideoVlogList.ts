@@ -1,5 +1,7 @@
 import type { VideoVlogVo } from '~/types/vlog';
 import { fetchVideoVlogPage, getVideoVlogErrorMessage } from '~/api/video-vlog';
+import type { ManagerListCacheSnapshot } from '~/stores/managerListCache';
+import { MANAGER_LIST_CACHE_KEYS, useManagerListCacheStore } from '~/stores/managerListCache';
 
 export type VideoVlogListStatus = 'loading' | 'ready' | 'error';
 
@@ -12,16 +14,21 @@ export interface VlogListFilters {
 const DEFAULT_PAGE_SIZE = 10;
 
 export function useVideoVlogList() {
-  const records = ref<VideoVlogVo[]>([]);
-  const status = ref<VideoVlogListStatus>('loading');
+  const listCache = useManagerListCacheStore();
+  const cached = listCache.read<ManagerListCacheSnapshot<VideoVlogVo, VlogListFilters>>(
+    MANAGER_LIST_CACHE_KEYS.vlog,
+  );
+
+  const records = ref<VideoVlogVo[]>(cached ? [...cached.records] : []);
+  const status = ref<VideoVlogListStatus>(cached ? 'ready' : 'loading');
   const errorMessage = ref('');
-  const keyword = ref('');
-  const actressId = ref('');
-  const statusFilter = ref('');
-  const pageNumber = ref(1);
-  const pageSize = ref(DEFAULT_PAGE_SIZE);
-  const totalRow = ref(0);
-  const totalPage = ref(0);
+  const keyword = ref(cached?.filters.keyword ?? '');
+  const actressId = ref(cached?.filters.actressId ?? '');
+  const statusFilter = ref(cached?.filters.status ?? '');
+  const pageNumber = ref(cached?.pageNumber ?? 1);
+  const pageSize = ref(cached?.pageSize ?? DEFAULT_PAGE_SIZE);
+  const totalRow = ref(cached?.totalRow ?? 0);
+  const totalPage = ref(cached?.totalPage ?? 0);
 
   const hasFilter = computed(() => Boolean(keyword.value || actressId.value || statusFilter.value));
 
@@ -48,6 +55,21 @@ export function useVideoVlogList() {
       totalRow.value = page.totalRow;
       totalPage.value = page.totalPage;
       status.value = 'ready';
+      listCache.write<ManagerListCacheSnapshot<VideoVlogVo, VlogListFilters>>(
+        MANAGER_LIST_CACHE_KEYS.vlog,
+        {
+          records: [...page.records],
+          filters: {
+            keyword: keyword.value,
+            actressId: actressId.value,
+            status: statusFilter.value,
+          },
+          pageNumber: pageNumber.value,
+          pageSize: pageSize.value,
+          totalRow: page.totalRow,
+          totalPage: page.totalPage,
+        },
+      );
     } catch (error: unknown) {
       if (requestId !== latestRequestId) return;
 
@@ -102,7 +124,7 @@ export function useVideoVlogList() {
   }
 
   onMounted(() => {
-    void loadVlogs();
+    if (!cached) void loadVlogs();
   });
 
   onScopeDispose(() => {

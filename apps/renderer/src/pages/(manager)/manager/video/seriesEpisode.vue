@@ -12,6 +12,7 @@ import { useVideoEpisodeList } from '~/composables/useVideoEpisodeList';
 import { useVideoSeriesCatalog } from '~/composables/useVideoSeriesCatalog';
 import { useVideoSeriesStore } from '~/stores/videoSeries';
 import type { VideoEpisodeVo } from '~/types/episode';
+import { ALL_EPISODES_SERIES_VALUE } from '~/utils/episode';
 
 useHead({ title: '分集管理 · ADMV STATION' });
 
@@ -116,6 +117,21 @@ function resetFilters(): void {
   clearDraftFilters();
   search(toQuery());
 }
+
+// 页面被 KeepAlive 缓存后不会重新执行 setup；从剧集列表带新的 seriesId 进入时手动同步筛选。
+watch(
+  () => route.query.seriesId,
+  (value) => {
+    if (route.path !== '/manager/video/seriesEpisode') return;
+
+    const nextSeriesId = typeof value === 'string' ? value.trim() : '';
+    if (nextSeriesId === appliedSeriesId.value) return;
+
+    draftKeyword.value = '';
+    draftSeriesId.value = nextSeriesId || ALL_EPISODES_SERIES_VALUE;
+    search({ keyword: '', seriesId: nextSeriesId });
+  },
+);
 
 // 从本页或悬浮窗新建剧集后，立即刷新分集筛选与表单里的剧集目录。
 watch(

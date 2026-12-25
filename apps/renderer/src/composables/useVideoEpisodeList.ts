@@ -1,5 +1,7 @@
 import type { VideoEpisodeVo } from '~/types/episode';
 import { fetchVideoEpisodePage, getVideoEpisodeErrorMessage } from '~/api/video-episode';
+import type { ManagerListCacheSnapshot } from '~/stores/managerListCache';
+import { MANAGER_LIST_CACHE_KEYS, useManagerListCacheStore } from '~/stores/managerListCache';
 
 export type VideoEpisodeListStatus = 'loading' | 'ready' | 'error';
 
@@ -11,15 +13,26 @@ export interface EpisodeListFilters {
 const DEFAULT_PAGE_SIZE = 10;
 
 export function useVideoEpisodeList(initialSeriesId = '') {
-  const records = ref<VideoEpisodeVo[]>([]);
-  const status = ref<VideoEpisodeListStatus>('loading');
+  const listCache = useManagerListCacheStore();
+  const initialFilterSeriesId = initialSeriesId.trim();
+  const cachedSnapshot = listCache.read<
+    ManagerListCacheSnapshot<VideoEpisodeVo, EpisodeListFilters>
+  >(MANAGER_LIST_CACHE_KEYS.episode);
+  const cached =
+    cachedSnapshot &&
+    (!initialFilterSeriesId || cachedSnapshot.filters.seriesId === initialFilterSeriesId)
+      ? cachedSnapshot
+      : undefined;
+
+  const records = ref<VideoEpisodeVo[]>(cached ? [...cached.records] : []);
+  const status = ref<VideoEpisodeListStatus>(cached ? 'ready' : 'loading');
   const errorMessage = ref('');
-  const keyword = ref('');
-  const seriesId = ref(initialSeriesId.trim());
-  const pageNumber = ref(1);
-  const pageSize = ref(DEFAULT_PAGE_SIZE);
-  const totalRow = ref(0);
-  const totalPage = ref(0);
+  const keyword = ref(cached?.filters.keyword ?? '');
+  const seriesId = ref(cached?.filters.seriesId ?? initialFilterSeriesId);
+  const pageNumber = ref(cached?.pageNumber ?? 1);
+  const pageSize = ref(cached?.pageSize ?? DEFAULT_PAGE_SIZE);
+  const totalRow = ref(cached?.totalRow ?? 0);
+  const totalPage = ref(cached?.totalPage ?? 0);
 
   const hasFilter = computed(() => Boolean(keyword.value || seriesId.value));
 
@@ -45,6 +58,20 @@ export function useVideoEpisodeList(initialSeriesId = '') {
       totalRow.value = page.totalRow;
       totalPage.value = page.totalPage;
       status.value = 'ready';
+      listCache.write<ManagerListCacheSnapshot<VideoEpisodeVo, EpisodeListFilters>>(
+        MANAGER_LIST_CACHE_KEYS.episode,
+        {
+          records: [...page.records],
+          filters: {
+            keyword: keyword.value,
+            seriesId: seriesId.value,
+          },
+          pageNumber: pageNumber.value,
+          pageSize: pageSize.value,
+          totalRow: page.totalRow,
+          totalPage: page.totalPage,
+        },
+      );
     } catch (error: unknown) {
       if (requestId !== latestRequestId) return;
 
@@ -97,7 +124,7 @@ export function useVideoEpisodeList(initialSeriesId = '') {
   }
 
   onMounted(() => {
-    void loadEpisodes();
+    if (!cached) void loadEpisodes();
   });
 
   onScopeDispose(() => {

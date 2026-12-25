@@ -1,5 +1,7 @@
 import type { ActressVo } from '~/api/actress';
 import { fetchActressPage, getActressErrorMessage } from '~/api/actress';
+import type { ManagerListCacheSnapshot } from '~/stores/managerListCache';
+import { MANAGER_LIST_CACHE_KEYS, useManagerListCacheStore } from '~/stores/managerListCache';
 
 export type ActressListStatus = 'loading' | 'ready' | 'error';
 
@@ -12,16 +14,21 @@ export interface ActressFilters {
 const DEFAULT_PAGE_SIZE = 10;
 
 export function useActressList() {
-  const records = ref<ActressVo[]>([]);
-  const status = ref<ActressListStatus>('loading');
+  const listCache = useManagerListCacheStore();
+  const cached = listCache.read<ManagerListCacheSnapshot<ActressVo, ActressFilters>>(
+    MANAGER_LIST_CACHE_KEYS.actress,
+  );
+
+  const records = ref<ActressVo[]>(cached ? [...cached.records] : []);
+  const status = ref<ActressListStatus>(cached ? 'ready' : 'loading');
   const errorMessage = ref('');
-  const keyword = ref('');
-  const type = ref('');
-  const country = ref('');
-  const pageNumber = ref(1);
-  const pageSize = ref(DEFAULT_PAGE_SIZE);
-  const totalRow = ref(0);
-  const totalPage = ref(0);
+  const keyword = ref(cached?.filters.keyword ?? '');
+  const type = ref(cached?.filters.type ?? '');
+  const country = ref(cached?.filters.country ?? '');
+  const pageNumber = ref(cached?.pageNumber ?? 1);
+  const pageSize = ref(cached?.pageSize ?? DEFAULT_PAGE_SIZE);
+  const totalRow = ref(cached?.totalRow ?? 0);
+  const totalPage = ref(cached?.totalPage ?? 0);
 
   const hasFilter = computed(() => Boolean(keyword.value || type.value || country.value));
 
@@ -48,6 +55,21 @@ export function useActressList() {
       totalRow.value = page.totalRow;
       totalPage.value = page.totalPage;
       status.value = 'ready';
+      listCache.write<ManagerListCacheSnapshot<ActressVo, ActressFilters>>(
+        MANAGER_LIST_CACHE_KEYS.actress,
+        {
+          records: [...page.records],
+          filters: {
+            keyword: keyword.value,
+            type: type.value,
+            country: country.value,
+          },
+          pageNumber: pageNumber.value,
+          pageSize: pageSize.value,
+          totalRow: page.totalRow,
+          totalPage: page.totalPage,
+        },
+      );
     } catch (error: unknown) {
       if (requestId !== latestRequestId) return;
 
@@ -106,7 +128,7 @@ export function useActressList() {
   }
 
   onMounted(() => {
-    void loadActresses();
+    if (!cached) void loadActresses();
   });
 
   onScopeDispose(() => {

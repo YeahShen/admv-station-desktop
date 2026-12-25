@@ -88,7 +88,7 @@ const groups: ManagerGroup[] = [
         to: '/manager/photobook/list',
         icon: 'solar:gallery-minimalistic-broken',
         // 图片页不在侧栏里，但它是「写真集」的下级页面，进页面侧栏要还亮着
-        match: ['/manager/photobook/itemList'],
+        match: ['/manager/photobook/photoList'],
       },
     ],
   },
