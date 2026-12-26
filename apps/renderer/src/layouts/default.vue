@@ -23,12 +23,12 @@ import { useVideoMovieStore } from '~/stores/videoMovie';
 import { useVideoSeriesStore } from '~/stores/videoSeries';
 import { useVideoVlogStore } from '~/stores/videoVlog';
 import { getSeriesTitleFromVideoFileName } from '~/utils/series';
-import { getVlogTitleFromVideoFileName } from '~/utils/vlog';
 import {
   captureVideoFirstFrame,
   createVideoFrameCoverFile,
   createVideoFrameCoverFromBytes,
 } from '~/utils/video-poster';
+import { useVideoConversionStatusStore } from '~/stores/videoConversionStatus';
 
 // 默认布局：主窗口的应用外壳，电影/剧集抽屉挂在这里，悬浮窗上传视频可直接唤起。
 const toast = useToast();
@@ -54,6 +54,12 @@ const createVlogInput = useTemplateRef<HTMLInputElement>('createVlogInput');
 let offOpenCreateMovie: (() => void) | undefined;
 let offOpenCreateSeries: (() => void) | undefined;
 let offOpenCreateVlog: (() => void) | undefined;
+
+const videoConversionStatusStore = useVideoConversionStatusStore();
+
+onMounted(() => {
+  videoConversionStatusStore.listen();
+});
 
 watch(
   () => movieStore.createPickRequest,

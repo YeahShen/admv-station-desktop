@@ -138,9 +138,6 @@ onActivated(syncFromCache);
       <h1 class="m-0 text-[17px] leading-[1.3] font-semibold whitespace-nowrap text-highlighted">
         写真集管理
       </h1>
-      <p class="m-0 ms-0.5 min-w-0 truncate text-xs leading-[1.6] text-dimmed">
-        维护写真集资料与封面
-      </p>
     </header>
 
     <PhotobookToolbar

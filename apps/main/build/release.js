@@ -87,7 +87,7 @@ function printHelp() {
   -h, --help           显示帮助
 
 环境变量（仓库根目录 .env / .env.local）：
-  AMY_APP_NAME         应用名，归档会发布到 {应用名}/{平台}/{架构}/{版本}
+  ADMV_APP_NAME         应用名，归档会发布到 {应用名}/{平台}/{架构}/{版本}
   RELEASE_BASE_URL     发布服务地址，如 https://release.ashen-station.top/
   RELEASE_USERNAME     发布服务用户名
   RELEASE_PASSWORD     发布服务密码
@@ -283,10 +283,10 @@ function readVersion(artifacts) {
 }
 
 function resolveMetadata(artifacts, options) {
-  const appName = (process.env['AMY_APP_NAME'] ?? '').trim()
+  const appName = (process.env['ADMV_APP_NAME'] ?? '').trim()
 
   if (!appName) {
-    throw new Error('缺少 AMY_APP_NAME，请检查仓库根目录的 .env')
+    throw new Error('缺少 ADMV_APP_NAME，请检查仓库根目录的 .env')
   }
 
   const platform = options.platform ?? inferPlatform(artifacts)
@@ -657,7 +657,7 @@ export async function main() {
 
   const base = resolveBaseUrl(options.baseUrl)
   const authorization = getAuthorization()
-  const tempDir = await fs.promises.mkdtemp(path.join(os.tmpdir(), 'amy-release-'))
+  const tempDir = await fs.promises.mkdtemp(path.join(os.tmpdir(), 'ADMV-release-'))
 
   try {
     const archivePath = path.join(

@@ -61,6 +61,8 @@ export enum SEND_EVENT {
   OPEN_CREATE_MOVIE = 'video-movie:open-create',
   OPEN_CREATE_SERIES = 'video-series:open-create',
   OPEN_CREATE_VLOG = 'video-vlog:open-create',
+
+  VIDEO_CONVERSION_STATION = 'video-conversion-status',
 }
 
 /** 悬浮窗发起「上传视频」时，主窗口新建电影抽屉需要的本地文件路径。 */

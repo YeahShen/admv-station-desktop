@@ -177,9 +177,6 @@ watch(editOpen, (isOpen) => {
       <h1 class="m-0 text-[17px] leading-[1.3] font-semibold whitespace-nowrap text-highlighted">
         视频标签
       </h1>
-      <p class="m-0 ms-0.5 min-w-0 truncate text-xs leading-[1.6] text-dimmed">
-        维护标签内容与排序
-      </p>
     </header>
 
     <VideoTagToolbar

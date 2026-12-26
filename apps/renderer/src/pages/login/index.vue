@@ -408,6 +408,11 @@ function togglePassword() {
         />
       </AvForm>
     </main>
+
+    <!-- 表单已经占满 480 高的窗口，更新入口用固定定位钉在右下角，不参与 flex 布局 -->
+    <div class="login-updater-slot no-drag">
+      <AvUpdater />
+    </div>
   </div>
 </template>
 
@@ -674,6 +679,17 @@ function togglePassword() {
     outline: 2px solid var(--login-focus);
     outline-offset: 2px;
   }
+}
+
+// 与面板内边距（30px）对齐；面板本身距窗口右/下各 6px（根节点 px-1.5 py-1.5），所以右偏移要加上 6px。
+// 面板自身向上展开，不会顶到窗口外。
+// 用 fixed 而不是「给 .login-page 加 position: relative」：布局顶栏（设置/最小化/关闭）是
+// 绝对定位、z-index auto，页面一旦变成定位元素就会盖住它，窗口控件直接消失。
+.login-updater-slot {
+  position: fixed;
+  right: 36px;
+  bottom: 12px;
+  z-index: 10;
 }
 
 @keyframes login-rise {

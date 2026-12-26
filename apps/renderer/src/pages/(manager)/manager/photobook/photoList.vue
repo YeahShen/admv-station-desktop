@@ -37,7 +37,7 @@ const actressName = computed(() => {
 });
 
 const subtitle = computed(() =>
-  status.value === 'ready' && photobook.value ? photobook.value.title : '批量上传写真集图片',
+  status.value === 'ready' && photobook.value ? photobook.value.title : '',
 );
 
 async function loadDetail(): Promise<void> {
@@ -107,7 +107,7 @@ onScopeDispose(() => {
       <h1 class="m-0 text-[17px] leading-[1.3] font-semibold whitespace-nowrap text-highlighted">
         图片管理
       </h1>
-      <p class="m-0 ms-0.5 min-w-0 truncate text-xs leading-[1.6] text-dimmed">
+      <p v-if="subtitle" class="m-0 ms-0.5 min-w-0 truncate text-xs leading-[1.6] text-dimmed">
         {{ subtitle }}
       </p>
       <UButton
@@ -167,7 +167,6 @@ onScopeDispose(() => {
         <h2 class="photobook-images-page__state-title">写真集加载失败</h2>
         <p class="photobook-images-page__state-text">{{ errorMessage || '请稍后重试。' }}</p>
         <div class="photobook-images-page__state-actions">
-          <UButton label="返回列表" color="neutral" variant="outline" size="md" @click="goBack" />
           <UButton
             label="重试"
             color="primary"

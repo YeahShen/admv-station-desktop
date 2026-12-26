@@ -1,5 +1,12 @@
 import type { Flatten } from './function-tools';
 
+export type VideoScraper = {
+  url: string;
+  enabled: boolean;
+  name: string;
+  icon: string;
+};
+
 export type LoginConfig = {
   autoLogin: boolean;
   rememberMe: boolean;
@@ -32,6 +39,7 @@ export type AppConfig = {
   uploadHugeFile: UploadSettings;
   baseUrl: BaseUrl;
   login: LoginConfig;
+  videoScraper: VideoScraper[];
 };
 
 export type AppConfigFlatten = Flatten<AppConfig>;

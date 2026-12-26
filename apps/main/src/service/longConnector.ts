@@ -37,6 +37,7 @@ const DESTINATION = {
   notice: '/user/queue/notice',
   broadcastNotice: '/topic/notice',
   uploadNotifications: '/user/topic/notifications',
+  videoConversion: '/user/topic/notify-conversion-status',
   ping: '/app/ping',
 } as const;
 
@@ -192,6 +193,11 @@ function onUploadStatus(message: IMessage) {
   handleUploadStatusMessage(message.body);
 }
 
+function onVideoConversionStatus(message: IMessage) {
+  const statusMsg = JSON.stringify(message.body);
+  getMainWindow()?.webContents.send(SEND_EVENT.VIDEO_CONVERSION_STATION, statusMsg);
+}
+
 function sendPing(instance: Client) {
   if (!instance.connected) return;
 
@@ -344,6 +350,7 @@ function handleConnect(instance: Client, frame: IFrame) {
 
   // 上传进度是服务端主动推送且不补发，连上就订阅并常驻
   instance.subscribe(DESTINATION.uploadNotifications, onUploadStatus);
+  instance.subscribe(DESTINATION.videoConversion, onVideoConversionStatus);
 
   log.info('[stomp] 已订阅 pong / notice / broadcast / 上传状态推送');
 
