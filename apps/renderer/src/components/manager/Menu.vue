@@ -21,22 +21,6 @@ const route = useRoute();
 
 const groups: ManagerGroup[] = [
   {
-    key: 'performer',
-    title: '创作者',
-    entries: [
-      {
-        title: '创作者列表',
-        to: '/manager/performer/list',
-        icon: 'solar:map-arrow-square-broken',
-      },
-      {
-        title: '分类列表',
-        to: '/manager/performer/category',
-        icon: 'solar:bill-list-broken',
-      },
-    ],
-  },
-  {
     key: 'video',
     title: '视频',
     entries: [
@@ -59,6 +43,36 @@ const groups: ManagerGroup[] = [
     ],
   },
   {
+    key: 'photobook',
+    title: '写真',
+    entries: [
+      {
+        title: '写真集',
+        to: '/manager/photobook/list',
+        icon: 'solar:gallery-minimalistic-broken',
+        // 图片页不在侧栏里，但它是「写真集」的下级页面，进页面侧栏要还亮着
+        match: ['/manager/photobook/photoList'],
+      },
+    ],
+  },
+  {
+    key: 'performer',
+    title: '创作者',
+    entries: [
+      {
+        title: '创作者列表',
+        to: '/manager/performer/list',
+        icon: 'solar:map-arrow-square-broken',
+      },
+      {
+        title: '分类列表',
+        to: '/manager/performer/category',
+        icon: 'solar:bill-list-broken',
+      },
+    ],
+  },
+
+  {
     key: 'videoSource',
     title: '视频资源',
     entries: [
@@ -76,19 +90,6 @@ const groups: ManagerGroup[] = [
         title: '视频标签',
         to: '/manager/videoSource/tag',
         icon: 'solar:tag-broken',
-      },
-    ],
-  },
-  {
-    key: 'photobook',
-    title: '写真',
-    entries: [
-      {
-        title: '写真集',
-        to: '/manager/photobook/list',
-        icon: 'solar:gallery-minimalistic-broken',
-        // 图片页不在侧栏里，但它是「写真集」的下级页面，进页面侧栏要还亮着
-        match: ['/manager/photobook/photoList'],
       },
     ],
   },

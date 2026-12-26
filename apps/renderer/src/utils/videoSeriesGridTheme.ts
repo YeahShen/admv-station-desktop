@@ -10,7 +10,7 @@ export const videoSeriesGridTheme = themeQuartz.withParams({
   headerFontSize: 11,
   headerFontWeight: 500,
   headerHeight: 36,
-  rowHeight: 78,
+  rowHeight: 66,
   backgroundColor: 'var(--video-series-surface)',
   chromeBackgroundColor: 'var(--video-series-surface)',
   foregroundColor: 'var(--ui-text-toned)',

@@ -55,11 +55,11 @@ watch(
 
   &__cover {
     display: inline-flex;
-    flex: 0 0 42px;
+    flex: 0 0 64px;
     align-items: center;
     justify-content: center;
-    width: 42px;
-    height: 56px;
+    width: 64px;
+    aspect-ratio: 1.77;
     overflow: hidden;
     border-radius: 8px;
     background-color: color-mix(in srgb, var(--ui-primary) 10%, transparent);

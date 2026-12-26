@@ -165,7 +165,7 @@ function handleAction(): void {
     align-items: center;
     gap: 12px;
     height: 66px;
-    padding: 0 14px;
+    padding: 0 16px;
     border-top: 1px solid var(--ui-border);
     animation: video-vlog-skeleton-pulse 1.6s ease-in-out infinite;
 
@@ -183,7 +183,7 @@ function handleAction(): void {
 
   &__skeleton-cover {
     width: 64px;
-    height: 42px;
+    aspect-ratio: 1.77;
     border-radius: 8px;
   }
 

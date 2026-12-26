@@ -11,6 +11,7 @@ const loadState = ref<LoadState>('loading');
 
 const modalUi = {
   content: 'image-preview',
+  overlay: 'image-preview__overlay',
 };
 
 function close(): void {
@@ -102,6 +103,11 @@ $viewer-button-hover-bg: rgba(255, 255, 255, 0.24);
 :global(.image-preview) {
   overflow: hidden;
   background-color: $viewer-bg;
+  animation: image-preview-fade-in 180ms ease-out both;
+}
+
+:global(.image-preview__overlay) {
+  animation: image-preview-fade-in 180ms ease-out both;
 }
 
 .image-preview__stage {
@@ -113,6 +119,7 @@ $viewer-button-hover-bg: rgba(255, 255, 255, 0.24);
   height: 100%;
   padding: 56px 24px 24px;
   overflow: hidden;
+  animation: image-preview-stage-in 200ms ease-out both;
 }
 
 .image-preview__image {
@@ -187,7 +194,35 @@ $viewer-button-hover-bg: rgba(255, 255, 255, 0.24);
   }
 }
 
+@keyframes image-preview-fade-in {
+  from {
+    opacity: 0;
+  }
+
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes image-preview-stage-in {
+  from {
+    opacity: 0;
+    transform: scale(0.97);
+  }
+
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
+  :global(.image-preview),
+  :global(.image-preview__overlay),
+  .image-preview__stage {
+    animation: none;
+  }
+
   .image-preview__image,
   .image-preview__close {
     transition: none;

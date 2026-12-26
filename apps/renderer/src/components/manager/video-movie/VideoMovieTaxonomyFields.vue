@@ -63,6 +63,7 @@ const selectUi = {
       <USelectMenu
         v-model="tagIds"
         :items="tagItems"
+        value-key="value"
         :loading="optionsLoading"
         :search-input="{ placeholder: '搜索标签' }"
         multiple
@@ -78,6 +79,7 @@ const selectUi = {
       <USelectMenu
         v-model="actressIds"
         :items="actressItems"
+        value-key="value"
         :loading="optionsLoading"
         :search-input="{ placeholder: '搜索演员' }"
         multiple

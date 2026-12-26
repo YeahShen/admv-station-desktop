@@ -10,7 +10,7 @@ export const photobookGridTheme = themeQuartz.withParams({
   headerFontSize: 11,
   headerFontWeight: 500,
   headerHeight: 36,
-  rowHeight: 78,
+  rowHeight: 66,
   backgroundColor: 'var(--photobook-surface)',
   chromeBackgroundColor: 'var(--photobook-surface)',
   foregroundColor: 'var(--ui-text-toned)',

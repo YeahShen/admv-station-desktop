@@ -43,6 +43,23 @@ export const MOVIE_TITLE_MAX_LENGTH = 255;
 export const MOVIE_DESCRIPTION_MAX_LENGTH = 255;
 export const MOVIE_RATING_MAX = 9.99;
 
+type SelectedIdLike = string | { value?: unknown };
+
+// 兼容多选控件可能回传的选项对象，提交前统一收敛为去重后的字符串 ID。
+function normalizeSelectedIds(values: readonly SelectedIdLike[]): string[] {
+  const ids = new Set<string>();
+
+  for (const item of values) {
+    const raw = typeof item === 'string' ? item : item.value;
+    if (typeof raw !== 'string') continue;
+
+    const id = raw.trim();
+    if (id) ids.add(id);
+  }
+
+  return [...ids];
+}
+
 export function useVideoMovieForm(target: MaybeRefOrGetter<VideoMovieVo | null>) {
   const state = reactive<VideoMovieFormState>({
     title: '',
@@ -169,12 +186,8 @@ export function useVideoMovieForm(target: MaybeRefOrGetter<VideoMovieVo | null>)
     const rating =
       typeof state.rating === 'number' && Number.isFinite(state.rating) ? state.rating : null;
     const releaseAt = toMovieDateTimeApi(state.releaseAt);
-    const tagIds = Array.from(
-      new Set(state.tagIds.map((id) => id.trim()).filter((id) => Boolean(id))),
-    );
-    const actressIds = Array.from(
-      new Set(state.actressIds.map((id) => id.trim()).filter((id) => Boolean(id))),
-    );
+    const tagIds = normalizeSelectedIds(state.tagIds);
+    const actressIds = normalizeSelectedIds(state.actressIds);
 
     if (!title || !languageId || !countryId) return null;
     if (coverError.value) return null;

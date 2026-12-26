@@ -43,11 +43,11 @@ watch(
 
   &__still {
     display: inline-flex;
-    flex: 0 0 72px;
+    flex: 0 0 64px;
     align-items: center;
     justify-content: center;
-    width: 72px;
-    height: 42px;
+    width: 64px;
+    aspect-ratio: 1.77;
     overflow: hidden;
     border-radius: 8px;
     background-color: color-mix(in srgb, var(--ui-primary) 10%, transparent);

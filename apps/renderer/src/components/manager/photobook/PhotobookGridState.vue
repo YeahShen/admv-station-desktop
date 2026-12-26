@@ -161,7 +161,7 @@ function handleAction(): void {
     display: flex;
     align-items: center;
     gap: 12px;
-    height: 78px;
+    height: 66px;
     padding: 0 16px;
     border-top: 1px solid var(--ui-border);
     animation: photobook-skeleton-pulse 1.6s ease-in-out infinite;
@@ -179,8 +179,8 @@ function handleAction(): void {
   }
 
   &__skeleton-poster {
-    width: 42px;
-    height: 56px;
+    width: 64px;
+    aspect-ratio: 1.77;
     border-radius: 8px;
   }
 

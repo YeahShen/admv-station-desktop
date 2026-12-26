@@ -65,7 +65,7 @@ watch(
     align-items: center;
     justify-content: center;
     width: 64px;
-    height: 42px;
+    aspect-ratio: 1.77;
     overflow: hidden;
     border-radius: 8px;
     background-color: color-mix(in srgb, var(--ui-primary) 10%, transparent);
