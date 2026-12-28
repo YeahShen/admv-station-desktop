@@ -343,7 +343,7 @@ importers:
         version: link:../shared-types
       '@nuxt/ui':
         specifier: ^4.13.1
-        version: 4.13.3(a54cbe5e4297a7053d2e2956bd1ff965)
+        version: 4.13.3(4c82bb4a3b21e04c4d6c3a3e6d11bc4f)
       '@pinia/nuxt':
         specifier: ^1.0.3
         version: 1.0.4(@nuxt/schema@4.7.1)(confbox@0.3.2)(dotenv@18.0.10)(giget@3.3.2)(jiti@2.7.0)(magic-string@1.4.5)(mlly@1.8.2)(pinia@4.1.1(@vue/devtools-api@8.2.1)(typescript@6.0.3)(vue@3.5.47(typescript@6.0.3)))(rolldown@1.4.0)(unplugin@3.7.0(esbuild@0.28.2)(rolldown@1.4.0)(rollup@4.71.1)(vite@8.4.3))
@@ -405,6 +405,9 @@ importers:
       '@nuxt/eslint':
         specifier: ^1.17.0
         version: 1.17.0(@nuxt/schema@4.7.1)(@typescript-eslint/utils@8.76.0(eslint@10.17.0(jiti@2.7.0)(supports-color@10.2.2))(supports-color@10.2.2)(typescript@6.0.3))(@vue/compiler-sfc@3.5.47)(confbox@0.3.2)(crossws@0.4.17(srvx@1.0.10))(dotenv@18.0.10)(esbuild@0.28.2)(eslint@10.17.0(jiti@2.7.0)(supports-color@10.2.2))(giget@3.3.2)(jiti@2.7.0)(magic-string@1.4.5)(rolldown@1.4.0)(rollup@4.71.1)(srvx@1.0.10)(supports-color@10.2.2)(typescript@6.0.3)(unplugin@3.7.0(esbuild@0.28.2)(rolldown@1.4.0)(rollup@4.71.1)(vite@8.4.3))(vite@8.4.3)
+      valibot:
+        specifier: ^1.6.0
+        version: 1.6.0(typescript@6.0.3)
 
   apps/shared:
     devDependencies:
@@ -7179,6 +7182,14 @@ packages:
     resolution: {integrity: sha512-Sc5u1VVln93y1Xnz4R+CunOZc7R9LUcTmhj7Rc7Eg3HVcf7rVn2FOoa812fe0W8p3jD7xeoGSYbfqCGGH2B6xw==}
     hasBin: true
 
+  valibot@1.6.0:
+    resolution: {integrity: sha512-r8Cpu38zehdfONp8KbtWDDAFR3S3sklmSm0hAn61yC5WUKJvMr4LTds+c3kQqkjw4bKliHlo29doqZk0mbiTXQ==}
+    peerDependencies:
+      typescript: '>=5'
+    peerDependenciesMeta:
+      typescript:
+        optional: true
+
   varint@6.0.0:
     resolution: {integrity: sha512-cXEIW6cfr15lFv563k4GuVuW/fiwjknytD37jIOLSdSWuOI6WnO/oKwmP2FQTU2l01LP8/M5TSAJpzUaGe3uWg==}
 
@@ -9176,7 +9187,7 @@ snapshots:
       rc9: 3.1.0
       std-env: 4.3.0
 
-  '@nuxt/ui@4.13.3(a54cbe5e4297a7053d2e2956bd1ff965)':
+  '@nuxt/ui@4.13.3(4c82bb4a3b21e04c4d6c3a3e6d11bc4f)':
     dependencies:
       '@floating-ui/dom': 1.8.0
       '@iconify/vue': 5.0.6(vue@3.5.47(typescript@6.0.3))
@@ -9245,6 +9256,7 @@ snapshots:
       vaul-vue: 0.4.1(reka-ui@2.11.0(vue@3.5.47(typescript@6.0.3)))(vue@3.5.47(typescript@6.0.3))
       vue-component-type-helpers: 3.4.2
     optionalDependencies:
+      valibot: 1.6.0(typescript@6.0.3)
       vue-router: 5.7.2(@vue/compiler-sfc@3.5.47)(esbuild@0.28.2)(pinia@4.1.1(@vue/devtools-api@8.2.1)(typescript@6.0.3)(vue@3.5.47(typescript@6.0.3)))(rolldown@1.4.0)(rollup@4.71.1)(vite@8.4.3)(vue@3.5.47(typescript@6.0.3))
       zod: 4.6.7
     transitivePeerDependencies:
@@ -15447,6 +15459,10 @@ snapshots:
   util-deprecate@1.0.2: {}
 
   uuid@14.0.3: {}
+
+  valibot@1.6.0(typescript@6.0.3):
+    optionalDependencies:
+      typescript: 6.0.3
 
   varint@6.0.0: {}
 
