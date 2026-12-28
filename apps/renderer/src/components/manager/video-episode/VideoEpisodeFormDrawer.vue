@@ -91,6 +91,8 @@ watch(
   (isOpen) => {
     if (!isOpen) return;
 
+    // 每次打开都重新拉取剧集目录，避免刚新建的剧集不在下拉选项里。
+    emit('retrySeries');
     resetForm();
     if (!target && defaultSeriesId && series.some((item) => item.id === defaultSeriesId)) {
       state.seriesId = defaultSeriesId;

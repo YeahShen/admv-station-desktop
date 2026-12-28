@@ -45,28 +45,37 @@ function handleFileChange(event: Event): void {
         ><span aria-hidden="true"> *</span><span class="sr-only">（必填）</span></template
       >
     </legend>
-    <div class="video-movie-video-field__panel" :class="{ 'has-error': Boolean(error) }">
+
+    <div
+      class="video-movie-video-field__panel"
+      :class="{ 'has-error': Boolean(error), 'has-file': Boolean(fileName) }"
+    >
       <span class="video-movie-video-field__icon" aria-hidden="true">
-        <NuxtIcon name="solar:video-library-broken" :size="22" />
+        <NuxtIcon name="solar:video-library-broken" :size="20" />
       </span>
-      <div class="video-movie-video-field__actions">
-        <UButton
-          :label="fileName ? '更换视频' : '选择视频'"
-          icon="solar:upload-minimalistic-outline"
-          color="neutral"
-          variant="outline"
-          size="sm"
-          class="video-movie-video-field__choose"
-          :title="MOVIE_VIDEO_HINT"
-          :disabled="disabled"
-          @click="handlePick"
-        />
-      </div>
-      <p class="video-movie-video-field__file-name" :title="fileName || undefined">
-        {{ fileName }}
-      </p>
+      <span class="video-movie-video-field__text">
+        <span class="video-movie-video-field__file-name" :title="fileName || undefined">
+          {{ fileName || '尚未选择视频' }}
+        </span>
+        <span :id="hintId" class="video-movie-video-field__hint">{{ MOVIE_VIDEO_HINT }}</span>
+      </span>
     </div>
-    <p :id="hintId" class="sr-only">{{ MOVIE_VIDEO_HINT }}</p>
+
+    <UButton
+      :label="fileName ? '更换视频' : '选择视频'"
+      icon="solar:upload-minimalistic-outline"
+      color="neutral"
+      variant="outline"
+      size="sm"
+      class="video-movie-video-field__choose"
+      :disabled="disabled"
+      @click="handlePick"
+    />
+
+    <p v-if="error" :id="errorId" class="video-movie-video-field__error" role="alert">
+      {{ error }}
+    </p>
+
     <input
       ref="fileInput"
       class="video-movie-video-field__file"
@@ -76,46 +85,44 @@ function handleFileChange(event: Event): void {
       aria-hidden="true"
       @change="handleFileChange"
     />
-    <p v-if="error" :id="errorId" class="video-movie-video-field__error" role="alert">
-      {{ error }}
-    </p>
   </fieldset>
 </template>
 
 <style scoped lang="scss">
 .video-movie-video-field {
-  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
   min-width: 0;
   margin: 0;
   padding: 0;
   border: 0;
 
   &__legend {
-    margin-bottom: 6px;
-    color: var(--ui-text-muted);
+    margin: 0;
+    padding: 0;
+    color: var(--ui-text-toned);
     font-size: 13px;
     font-weight: 500;
-    line-height: 1.4;
+    line-height: 1.5;
   }
 
   &__panel {
-    display: grid;
-    // 首行与封面预览同高，让两张卡片内的按钮和文件名横向对齐；
-    // 文件名行常驻，文件选择前后卡片尺寸不变。
-    grid-template-columns: auto minmax(0, 1fr);
-    grid-template-rows: 58px 18px;
+    display: flex;
     align-items: center;
-    gap: 4px 14px;
-    padding: 12px 14px;
-    border: 1px solid var(--ui-border);
+    gap: 10px;
+    min-width: 0;
+    padding: 10px;
+    border: 1px solid color-mix(in srgb, var(--ui-primary) 20%, var(--ui-border));
     border-radius: 12px;
-    background-color: color-mix(in srgb, var(--ui-text) 2.5%, transparent);
+    background-color: color-mix(in srgb, var(--ui-bg) 62%, transparent);
     transition:
       border-color 140ms ease,
       background-color 140ms ease;
 
-    &:focus-within {
-      border-color: color-mix(in srgb, var(--ui-primary) 55%, var(--ui-border));
+    &.has-file {
+      border-color: color-mix(in srgb, var(--ui-primary) 34%, var(--ui-border));
+      background-color: color-mix(in srgb, var(--ui-bg) 90%, transparent);
     }
 
     &.has-error {
@@ -124,41 +131,48 @@ function handleFileChange(event: Event): void {
   }
 
   &__icon {
-    display: inline-flex;
-    grid-column: 1;
-    grid-row: 1;
-    align-items: center;
-    justify-content: center;
-    justify-self: start;
-    width: 44px;
-    height: 44px;
+    display: grid;
+    flex: none;
+    place-items: center;
+    width: 36px;
+    height: 36px;
     border-radius: 10px;
-    background-color: color-mix(in srgb, var(--ui-primary) 10%, transparent);
-    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--ui-primary) 34%, transparent);
-    color: color-mix(in srgb, var(--ui-primary) 55%, var(--ui-text-highlighted));
+    background-color: color-mix(in srgb, var(--ui-primary) 14%, transparent);
+    color: color-mix(in srgb, var(--ui-primary) 50%, var(--ui-text-highlighted));
+    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--ui-primary) 22%, transparent);
   }
 
-  &__actions {
+  &__text {
     display: flex;
-    flex-wrap: wrap;
-    grid-column: 2;
-    grid-row: 1;
-    align-items: center;
-    gap: 8px;
+    flex: 1;
+    flex-direction: column;
+    gap: 2px;
     min-width: 0;
   }
 
   &__file-name {
-    grid-column: 1 / -1;
-    grid-row: 2;
-    min-width: 0;
-    margin: 0;
     overflow: hidden;
-    color: var(--ui-text-muted);
+    color: var(--ui-text-toned);
     font-size: 12px;
-    line-height: 1.5;
+    font-weight: 400;
+    line-height: 1.45;
     text-overflow: ellipsis;
     white-space: nowrap;
+  }
+
+  &__panel.has-file &__file-name {
+    color: var(--ui-text-highlighted);
+    font-weight: 500;
+  }
+
+  &__hint {
+    color: var(--ui-text-toned);
+    font-size: 11px;
+    line-height: 1.5;
+  }
+
+  &__choose {
+    width: 100%;
   }
 
   &__file {
@@ -166,14 +180,10 @@ function handleFileChange(event: Event): void {
   }
 
   &__error {
-    position: absolute;
-    inset-inline-start: 2px;
-    top: 100%;
-    margin-top: 4px;
+    margin: 0;
     color: var(--ui-error);
     font-size: 12px;
-    line-height: 18px;
-    white-space: nowrap;
+    line-height: 1.5;
   }
 }
 

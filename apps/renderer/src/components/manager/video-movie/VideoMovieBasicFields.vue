@@ -3,12 +3,12 @@ import type { MovieSelectItem } from '~/types/movie';
 import {
   MOVIE_DESCRIPTION_MAX_LENGTH,
   MOVIE_RATING_MAX,
+  MOVIE_SERIAL_NUMBER_MAX_LENGTH,
   MOVIE_TITLE_MAX_LENGTH,
 } from '~/composables/useVideoMovieForm';
-import VideoMovieCoverField from './VideoMovieCoverField.vue';
-import VideoMovieVideoField from './VideoMovieVideoField.vue';
 
 const title = defineModel<string>('title', { required: true });
+const serialNumber = defineModel<string>('serialNumber', { required: true });
 const description = defineModel<string>('description', { required: true });
 const languageId = defineModel<string>('languageId', { required: true });
 const countryId = defineModel<string>('countryId', { required: true });
@@ -16,38 +16,13 @@ const rating = defineModel<number | null>('rating', { required: true });
 const releaseAt = defineModel<string>('releaseAt', { required: true });
 
 const {
-  previewUrl,
-  hasCover,
-  coverRequired = false,
-  disabled = false,
-  coverError = '',
-  coverFileName = '',
-  showVideo = false,
-  videoError = '',
-  videoFileName = '',
   languageItems,
   countryItems,
   optionsLoading = false,
 } = defineProps<{
-  previewUrl: string;
-  hasCover: boolean;
-  coverRequired?: boolean;
-  disabled?: boolean;
-  coverError?: string;
-  coverFileName?: string;
-  showVideo?: boolean;
-  videoError?: string;
-  videoFileName?: string;
   languageItems: MovieSelectItem[];
   countryItems: MovieSelectItem[];
   optionsLoading?: boolean;
-}>();
-
-const emit = defineEmits<{
-  pickCover: [];
-  coverFile: [file: File];
-  pickVideo: [];
-  videoFile: [file: File];
 }>();
 
 const fieldUi = {
@@ -76,42 +51,33 @@ const textareaUi = {
 
 <template>
   <div class="video-movie-basic-fields">
-    <div class="video-movie-basic-fields__media">
-      <VideoMovieVideoField
-        v-if="showVideo"
-        :file-name="videoFileName"
-        :error="videoError"
-        required
-        :disabled="disabled"
-        @pick="emit('pickVideo')"
-        @file="emit('videoFile', $event)"
-      />
+    <div class="video-movie-basic-fields__row video-movie-basic-fields__row--title">
+      <UFormField label="电影标题" name="title" required :ui="fieldUi">
+        <UInput
+          v-model="title"
+          class="video-movie-basic-fields__title"
+          name="title"
+          autocomplete="off"
+          :maxlength="MOVIE_TITLE_MAX_LENGTH"
+          aria-required="true"
+          autofocus
+          size="md"
+          :ui="inputUi"
+        />
+      </UFormField>
 
-      <VideoMovieCoverField
-        :preview-url="previewUrl"
-        :has-cover="hasCover"
-        :required="coverRequired"
-        :disabled="disabled"
-        :error="coverError"
-        :file-name="coverFileName"
-        @pick="emit('pickCover')"
-        @file="emit('coverFile', $event)"
-      />
+      <UFormField label="番号" name="serialNumber" required :ui="fieldUi">
+        <UInput
+          v-model="serialNumber"
+          name="serialNumber"
+          autocomplete="off"
+          :maxlength="MOVIE_SERIAL_NUMBER_MAX_LENGTH"
+          aria-required="true"
+          size="md"
+          :ui="inputUi"
+        />
+      </UFormField>
     </div>
-
-    <UFormField label="电影标题" name="title" required :ui="fieldUi">
-      <UInput
-        v-model="title"
-        class="video-movie-basic-fields__title"
-        name="title"
-        autocomplete="off"
-        :maxlength="MOVIE_TITLE_MAX_LENGTH"
-        aria-required="true"
-        autofocus
-        size="md"
-        :ui="inputUi"
-      />
-    </UFormField>
 
     <UFormField label="简介" name="description" :ui="fieldUi">
       <UTextarea
@@ -188,18 +154,14 @@ const textareaUi = {
   flex-direction: column;
   gap: 16px;
 
-  &__media {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
-    gap: 16px;
-    // 给两张媒体卡片下方的错误提示留出位置，避免压到下一项。
-    margin-bottom: 8px;
-  }
-
   &__row {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
     gap: 16px;
+
+    &--title {
+      grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+    }
   }
 }
 </style>

@@ -53,8 +53,8 @@ export function createFloatWindow() {
   });
 
   win.once('closed', () => {
-    win.destroy();
     floatWindow = null;
+    isHiden = false;
   });
 
   // registerToCommRelay('float', win)
@@ -62,6 +62,28 @@ export function createFloatWindow() {
 
 export function getFloatWindow() {
   return floatWindow;
+}
+
+/** 设置变化时立即同步悬浮窗：开启则创建/显示，关闭则销毁；下次登录仍以配置为准。 */
+export function setFloatWindowVisible(visible: boolean) {
+  if (visible) {
+    const win = getFloatWindow();
+
+    if (win) {
+      win.show();
+      return;
+    }
+
+    createFloatWindow();
+    return;
+  }
+
+  const win = getFloatWindow();
+  if (!win) return;
+
+  // 先清空引用，避免关闭动画/事件尚未结束时又读取到正在销毁的窗口
+  floatWindow = null;
+  win.destroy();
 }
 
 export function isfloatWinHidden() {

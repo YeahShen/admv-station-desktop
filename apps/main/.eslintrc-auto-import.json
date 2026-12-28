@@ -79,6 +79,7 @@
     "serve": "readonly",
     "setAppConfig": "readonly",
     "setClientId": "readonly",
+    "setFloatWindowVisible": "readonly",
     "setVideoPoster": "readonly",
     "setupSingleInstance": "readonly",
     "storePositions": "readonly",

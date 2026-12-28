@@ -4,12 +4,12 @@ import type { CSSProperties } from 'vue';
 import { useLocalStorage } from '@vueuse/core';
 import type { User, UserLoggedCacheItem } from '@admv-station/shared-types';
 import { $request } from '~/composables/useRequest';
+import { useAppSettings } from '~/composables/useAppSettings';
 import { AvForm, AvFormItem, type FormRules } from '~/utils/av/form';
 
 type AccountSuggestion = UserLoggedCacheItem & { account: string };
 
 const ACCOUNT_CACHE_KEY = '__logged_account_cache';
-const AUTO_LOGIN_CACHE_KEY = '__login_auto_login';
 
 definePageMeta({
   layout: 'login',
@@ -36,6 +36,31 @@ const form = reactive({
 const config = useRuntimeConfig();
 const rememberMe = ref(false);
 const autoLogin = ref(false);
+
+// 记住密码 / 自动登录的开关保存在主进程 app-config 中，不再走 localStorage
+const rememberMeSetting = useAppSettings('login.rememberMe');
+const autoLoginSetting = useAppSettings('login.autoLogin');
+const savedRememberMe = rememberMeSetting.value;
+const savedAutoLogin = autoLoginSetting.value;
+
+// useAppSettings 的初始值是异步从主进程读回来的，等两个开关都读完再恢复/提交，
+// 避免用默认值覆盖主进程配置，也避免还没读到配置就判断自动登录
+const loginSettingsReady = new Promise<void>((resolve) => {
+  if (!rememberMeSetting.loading.value && !autoLoginSetting.loading.value) {
+    resolve();
+    return;
+  }
+
+  const stop = watch(
+    [rememberMeSetting.loading, autoLoginSetting.loading],
+    ([rememberLoading, autoLoading]) => {
+      if (rememberLoading || autoLoading) return;
+      stop();
+      resolve();
+    },
+  );
+});
+
 const showPassword = ref(false);
 const loading = ref(false);
 
@@ -229,7 +254,8 @@ function rememberAccount() {
   if (rememberMe.value) entry.password = form.password;
 
   // 自动登录只在登录成功后保存，避免勾选后未登录也影响下次启动
-  localStorage.setItem(AUTO_LOGIN_CACHE_KEY, String(rememberMe.value && autoLogin.value));
+  savedRememberMe.value = rememberMe.value;
+  savedAutoLogin.value = rememberMe.value && autoLogin.value;
 
   userAccountCache.value = {
     ...userAccountCache.value,
@@ -237,22 +263,26 @@ function rememberAccount() {
   };
 }
 
-onMounted(() => {
+onMounted(async () => {
   const latest = accountSuggestions.value[0];
-  if (!latest) return;
+  if (latest) form.username = latest.account;
 
-  form.username = latest.account;
-  if (latest.password) {
-    form.password = latest.password;
-    rememberMe.value = true;
-    autoLogin.value = localStorage.getItem(AUTO_LOGIN_CACHE_KEY) === 'true';
-    if (autoLogin.value) {
-      void nextTick(() => submit());
-    }
+  await loginSettingsReady;
+
+  rememberMe.value = savedRememberMe.value === true;
+  autoLogin.value = rememberMe.value && savedAutoLogin.value === true;
+
+  if (!latest?.password || !rememberMe.value) return;
+
+  form.password = latest.password;
+  if (autoLogin.value) {
+    void nextTick(() => submit());
   }
 });
 
 async function submit() {
+  await loginSettingsReady;
+
   const valid = await formRef.value?.validate().catch(() => false);
 
   if (valid) {
@@ -275,6 +305,9 @@ async function submit() {
 
       // 只有登录成功才记住账号，失败的重试不会污染候选列表
       rememberAccount();
+      // 等 useAppSettings 的 watcher 把开关写回主进程后，再发 user:login；
+      // 主进程收到 user:login 后会销毁登录窗
+      await nextTick();
 
       if (import.meta.dev) {
         await $fetch(`/set-token?token=${token}`);

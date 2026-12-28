@@ -93,6 +93,8 @@ watch(
   (isOpen) => {
     if (!isOpen) return;
 
+    // 每次打开都重新拉取演员列表，避免其它管理页刚改过的选项仍是旧数据。
+    emit('retryOptions');
     resetForm();
     if (initialVideo) {
       acceptInitialVideo(initialVideo);

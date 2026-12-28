@@ -51,37 +51,45 @@ function handleFileChange(event: Event): void {
         ><span aria-hidden="true"> *</span><span class="sr-only">（必填）</span></template
       >
     </legend>
-    <div class="video-movie-cover-field__panel" :class="{ 'has-error': Boolean(error) }">
-      <button
-        v-if="hasCover"
-        type="button"
-        class="video-movie-cover-field__preview is-previewable"
-        aria-label="预览封面"
-        @click="previewOpen = true"
-      >
-        <img :src="previewUrl" alt="" draggable="false" />
-      </button>
-      <span v-else class="video-movie-cover-field__preview is-empty">
-        <NuxtIcon name="solar:gallery-circle-broken" :size="28" aria-hidden="true" />
+
+    <button
+      v-if="hasCover"
+      type="button"
+      class="video-movie-cover-field__preview is-previewable"
+      aria-label="预览封面"
+      @click="previewOpen = true"
+    >
+      <img :src="previewUrl" alt="" draggable="false" />
+      <span class="video-movie-cover-field__preview-label" aria-hidden="true">
+        <UIcon name="solar:magnifier-outline" size="13" />
+        预览封面
       </span>
-      <div class="video-movie-cover-field__actions">
-        <UButton
-          :label="hasCover ? '更换封面' : '选择封面'"
-          icon="solar:upload-minimalistic-outline"
-          color="neutral"
-          variant="outline"
-          size="sm"
-          class="video-movie-cover-field__choose"
-          :title="MOVIE_COVER_HINT"
-          :disabled="disabled"
-          @click="handlePick"
-        />
-      </div>
-      <p class="video-movie-cover-field__file-name" :title="fileName || undefined">
-        {{ fileName }}
-      </p>
-    </div>
-    <p :id="hintId" class="sr-only">{{ MOVIE_COVER_HINT }}</p>
+    </button>
+
+    <span v-else class="video-movie-cover-field__preview is-empty">
+      <UIcon name="solar:gallery-wide-outline" size="30" aria-hidden="true" />
+      <span class="video-movie-cover-field__empty-label">尚无封面</span>
+    </span>
+
+    <UButton
+      :label="hasCover ? '更换封面' : '选择封面'"
+      icon="solar:upload-minimalistic-outline"
+      color="neutral"
+      variant="outline"
+      size="sm"
+      class="video-movie-cover-field__choose"
+      :disabled="disabled"
+      @click="handlePick"
+    />
+
+    <p v-if="fileName" class="video-movie-cover-field__file-name" :title="fileName">
+      {{ fileName }}
+    </p>
+    <p :id="hintId" class="video-movie-cover-field__hint">{{ MOVIE_COVER_HINT }}</p>
+    <p v-if="error" :id="errorId" class="video-movie-cover-field__error" role="alert">
+      {{ error }}
+    </p>
+
     <input
       ref="fileInput"
       class="video-movie-cover-field__file"
@@ -91,86 +99,68 @@ function handleFileChange(event: Event): void {
       aria-hidden="true"
       @change="handleFileChange"
     />
-    <p v-if="error" :id="errorId" class="video-movie-cover-field__error" role="alert">
-      {{ error }}
-    </p>
     <ImagePreview v-model:open="previewOpen" :src="previewUrl" alt="封面预览" />
   </fieldset>
 </template>
 
 <style scoped lang="scss">
 .video-movie-cover-field {
-  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
   min-width: 0;
   margin: 0;
   padding: 0;
   border: 0;
 
   &__legend {
-    margin-bottom: 6px;
+    margin: 0;
     padding: 0;
-    color: var(--ui-text-muted);
+    color: var(--ui-text-toned);
     font-size: 13px;
     font-weight: 500;
-    line-height: 1.4;
-  }
-
-  &__panel {
-    display: grid;
-    // 首行固定为预览高度；文件名行常驻，封面或文件名变化都不改变卡片尺寸。
-    grid-template-columns: auto minmax(0, 1fr);
-    grid-template-rows: 58px 18px;
-    align-items: center;
-    gap: 4px 14px;
-    padding: 12px 14px;
-    border: 1px solid var(--ui-border);
-    border-radius: 12px;
-    background-color: color-mix(in srgb, var(--ui-text) 2.5%, transparent);
-    transition:
-      border-color 140ms ease,
-      background-color 140ms ease;
-
-    &:focus-within {
-      border-color: color-mix(in srgb, var(--ui-primary) 55%, var(--ui-border));
-    }
-
-    &.has-error {
-      border-color: color-mix(in srgb, var(--ui-error) 55%, var(--ui-border));
-    }
+    line-height: 1.5;
   }
 
   &__preview {
-    display: inline-flex;
-    grid-column: 1;
-    grid-row: 1;
+    position: relative;
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
     align-items: center;
     justify-content: center;
-    justify-self: start;
-    // 309:174 按原 58px 高度等比缩放。
-    width: 103px;
+    width: 100%;
     aspect-ratio: 309 / 174;
+    margin: 0;
+    padding: 0;
     overflow: hidden;
-    border-radius: 10px;
-    background-color: color-mix(in srgb, var(--ui-primary) 10%, transparent);
-    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--ui-primary) 34%, transparent);
-    color: color-mix(in srgb, var(--ui-primary) 55%, var(--ui-text-highlighted));
-    transition: box-shadow 140ms ease;
+    border: 1px solid color-mix(in srgb, var(--ui-primary) 22%, var(--ui-border));
+    border-radius: 12px;
+    background-color: var(--ui-bg);
+    color: color-mix(in srgb, var(--ui-primary) 52%, var(--ui-text-highlighted));
+    font-family: inherit;
+    box-shadow:
+      0 1px 2px rgba(24, 24, 27, 0.06),
+      0 10px 24px -18px rgba(24, 24, 27, 0.35);
+    transition:
+      border-color 140ms ease,
+      box-shadow 140ms ease;
 
     &.is-empty {
-      background-color: color-mix(in srgb, var(--ui-text) 5%, transparent);
-      box-shadow: inset 0 0 0 1px var(--ui-border);
-      color: var(--ui-text-dimmed);
+      gap: 5px;
+      border-style: dashed;
+      background-color: color-mix(in srgb, var(--ui-bg) 66%, transparent);
+      color: color-mix(in srgb, var(--ui-primary) 50%, var(--ui-text-highlighted));
     }
 
     &.is-previewable {
-      padding: 0;
-      border: 0;
       cursor: zoom-in;
 
       &:hover {
+        border-color: color-mix(in srgb, var(--ui-primary) 55%, var(--ui-border));
         box-shadow:
-          inset 0 0 0 1px color-mix(in srgb, var(--ui-primary) 60%, transparent),
-          0 0 0 2px color-mix(in srgb, var(--ui-primary) 16%, transparent);
+          0 1px 2px rgba(24, 24, 27, 0.06),
+          0 0 0 2px color-mix(in srgb, var(--ui-primary) 20%, transparent);
       }
 
       &:focus-visible {
@@ -187,27 +177,48 @@ function handleFileChange(event: Event): void {
     }
   }
 
-  &__actions {
-    display: flex;
-    flex-wrap: wrap;
-    grid-column: 2;
-    grid-row: 1;
+  &__preview-label {
+    position: absolute;
+    right: 8px;
+    bottom: 8px;
+    display: inline-flex;
     align-items: center;
-    gap: 8px;
-    min-width: 0;
+    gap: 4px;
+    padding: 4px 7px;
+    border-radius: 6px;
+    /* 图片上的悬浮标签固定用深底白字，不随界面主题变化。 */
+    background-color: rgba(15, 18, 24, 0.68);
+    color: #ffffff;
+    font-size: 11px;
+    line-height: 1.4;
+    pointer-events: none;
+  }
+
+  &__empty-label {
+    font-size: 12px;
+    line-height: 1.5;
+    color: var(--ui-text-toned);
+  }
+
+  &__choose {
+    width: 100%;
   }
 
   &__file-name {
-    grid-column: 1 / -1;
-    grid-row: 2;
-    min-width: 0;
     margin: 0;
     overflow: hidden;
-    color: var(--ui-text-muted);
+    color: var(--ui-text-highlighted);
     font-size: 12px;
     line-height: 1.5;
     text-overflow: ellipsis;
     white-space: nowrap;
+  }
+
+  &__hint {
+    margin: 0;
+    color: var(--ui-text-toned);
+    font-size: 11px;
+    line-height: 1.5;
   }
 
   &__file {
@@ -215,19 +226,14 @@ function handleFileChange(event: Event): void {
   }
 
   &__error {
-    position: absolute;
-    inset-inline-start: 2px;
-    top: 100%;
-    margin-top: 4px;
+    margin: 0;
     color: var(--ui-error);
     font-size: 12px;
-    line-height: 18px;
-    white-space: nowrap;
+    line-height: 1.5;
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .video-movie-cover-field__panel,
   .video-movie-cover-field__preview {
     transition: none;
   }

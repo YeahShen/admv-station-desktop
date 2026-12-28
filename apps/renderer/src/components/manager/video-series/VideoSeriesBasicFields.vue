@@ -3,11 +3,13 @@ import type { SeriesSelectItem } from '~/types/series';
 import {
   SERIES_DESCRIPTION_MAX_LENGTH,
   SERIES_RATING_MAX,
+  SERIES_SERIAL_NUMBER_MAX_LENGTH,
   SERIES_TITLE_MAX_LENGTH,
 } from '~/composables/useVideoSeriesForm';
 import VideoSeriesCoverField from './VideoSeriesCoverField.vue';
 
 const title = defineModel<string>('title', { required: true });
+const serialNumber = defineModel<string>('serialNumber', { required: true });
 const description = defineModel<string>('description', { required: true });
 const languageId = defineModel<string>('languageId', { required: true });
 const countryId = defineModel<string>('countryId', { required: true });
@@ -80,19 +82,33 @@ const textareaUi = {
       />
     </div>
 
-    <UFormField label="剧集标题" name="title" required :ui="fieldUi">
-      <UInput
-        v-model="title"
-        class="video-series-basic-fields__title w-full"
-        name="title"
-        autocomplete="off"
-        :maxlength="SERIES_TITLE_MAX_LENGTH"
-        aria-required="true"
-        autofocus
-        size="md"
-        :ui="inputUi"
-      />
-    </UFormField>
+    <div class="video-series-basic-fields__row">
+      <UFormField label="剧集标题" name="title" required :ui="fieldUi">
+        <UInput
+          v-model="title"
+          class="video-series-basic-fields__title w-full"
+          name="title"
+          autocomplete="off"
+          :maxlength="SERIES_TITLE_MAX_LENGTH"
+          aria-required="true"
+          autofocus
+          size="md"
+          :ui="inputUi"
+        />
+      </UFormField>
+
+      <UFormField label="番号" name="serialNumber" required :ui="fieldUi">
+        <UInput
+          v-model="serialNumber"
+          name="serialNumber"
+          autocomplete="off"
+          :maxlength="SERIES_SERIAL_NUMBER_MAX_LENGTH"
+          aria-required="true"
+          size="md"
+          :ui="inputUi"
+        />
+      </UFormField>
+    </div>
 
     <UFormField label="简介" name="description" :ui="fieldUi">
       <UTextarea

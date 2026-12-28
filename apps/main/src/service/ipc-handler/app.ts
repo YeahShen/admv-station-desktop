@@ -1,6 +1,8 @@
 import { app, screen } from 'electron';
 import fs from 'node:fs';
 import path from 'node:path';
+import type { AppConfigKeys } from '@admv-station/shared-types';
+import { setFloatWindowVisible } from '../../window/float-window';
 
 export function registerAppEventHandler() {
   ipcMain.handle(HANDLE_EVENT.GET_APP_CLIENT_ID, getClientId);
@@ -29,7 +31,9 @@ export function registerAppEventHandler() {
   });
 
   ipcMain.on(ON_EVENT.CLOSE_WINDOW, (_e) => {
-    BrowserWindow.fromWebContents(_e.sender)?.destroy();
+    // 走 close() 才会触发窗口的 close 事件，主窗口才能按「关闭主窗口时」的设置隐藏或退出；
+    // destroy() 会绕过该事件，设置就失效了。
+    BrowserWindow.fromWebContents(_e.sender)?.close();
   });
 
   ipcMain.on(ON_EVENT.MIN_WINDOW, (_e) => {
@@ -45,7 +49,15 @@ export function registerAppEventHandler() {
 
   ipcMain.on(ON_EVENT.SET_RUNTIME_CONFIG, (_e, key, value) => {
     setAppConfig(key, value);
+
+    if (key === 'floatWindow.show') {
+      setFloatWindowVisible(value === true);
+    }
   });
+
+  ipcMain.handle(HANDLE_EVENT.GET_RUNTIME_CONFIG, (_e, key: AppConfigKeys) =>
+    getAppConfig(key),
+  );
 
   ipcMain.on(
     ON_EVENT.SET_FLOAT_WINDOW_POSITIONS,

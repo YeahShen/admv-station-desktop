@@ -96,8 +96,10 @@ const topMenu: MenuItem[] = [
         <UButton
           icon="solar:settings-broken"
           variant="ghost"
-          color="neutral"
+          :color="route.path === '/settings' ? 'primary' : 'neutral'"
           class="rounded-full cursor-pointer no-drag"
+          aria-label="设置"
+          @click="navigateTo('/settings')"
         ></UButton>
       </div>
     </div>

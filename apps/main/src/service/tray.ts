@@ -5,6 +5,11 @@ import path from 'node:path'
 let tray: Tray | null = null
 let isQuitting = false
 
+// app.quit() 同样会走主窗口的 close 事件；先标记退出中，避免被「最小化到托盘」拦下。
+app.on('before-quit', () => {
+  isQuitting = true
+})
+
 /**
  * 托盘图标在 resources 下的相对路径（由 electron-builder 的 extraResources 复制过去）。
  * Windows 用多尺寸 .ico，任务栏 100%–200% 缩放都清晰；Linux 的 AppIndicator 只认 PNG，取 24×24。

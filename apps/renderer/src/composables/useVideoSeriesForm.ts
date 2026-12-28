@@ -20,6 +20,7 @@ import {
 
 export interface VideoSeriesFormState {
   title: string;
+  serialNumber: string;
   description: string;
   languageId: string;
   countryId: string;
@@ -38,12 +39,14 @@ export interface VideoSeriesFormSavedPayload {
 }
 
 export const SERIES_TITLE_MAX_LENGTH = 255;
+export const SERIES_SERIAL_NUMBER_MAX_LENGTH = 255;
 export const SERIES_DESCRIPTION_MAX_LENGTH = 255;
 export const SERIES_RATING_MAX = 9.99;
 
 export function useVideoSeriesForm(target: MaybeRefOrGetter<VideoSeriesVo | null>) {
   const state = reactive<VideoSeriesFormState>({
     title: '',
+    serialNumber: '',
     description: '',
     languageId: NO_SERIES_LANGUAGE_VALUE,
     countryId: NO_SERIES_COUNTRY_VALUE,
@@ -71,6 +74,7 @@ export function useVideoSeriesForm(target: MaybeRefOrGetter<VideoSeriesVo | null
   function resetForm(): void {
     const current = currentTarget.value;
     state.title = current?.title ?? '';
+    state.serialNumber = current?.serialNumber ?? '';
     state.description = current?.description ?? '';
     state.languageId = current?.language?.id || NO_SERIES_LANGUAGE_VALUE;
     state.countryId = current?.country?.id || NO_SERIES_COUNTRY_VALUE;
@@ -87,6 +91,7 @@ export function useVideoSeriesForm(target: MaybeRefOrGetter<VideoSeriesVo | null
   function validate(nextState: Partial<VideoSeriesFormState>): FormError[] {
     const errors: FormError[] = [];
     const title = (nextState.title ?? '').trim();
+    const serialNumber = (nextState.serialNumber ?? '').trim();
     const description = (nextState.description ?? '').trim();
     const languageId = nextState.languageId ?? '';
     const countryId = nextState.countryId ?? '';
@@ -98,6 +103,15 @@ export function useVideoSeriesForm(target: MaybeRefOrGetter<VideoSeriesVo | null
       errors.push({
         name: 'title',
         message: `剧集标题不能超过 ${SERIES_TITLE_MAX_LENGTH} 个字符`,
+      });
+    }
+
+    if (!serialNumber) {
+      errors.push({ name: 'serialNumber', message: '请输入番号' });
+    } else if (serialNumber.length > SERIES_SERIAL_NUMBER_MAX_LENGTH) {
+      errors.push({
+        name: 'serialNumber',
+        message: `番号不能超过 ${SERIES_SERIAL_NUMBER_MAX_LENGTH} 个字符`,
       });
     }
 
@@ -128,6 +142,7 @@ export function useVideoSeriesForm(target: MaybeRefOrGetter<VideoSeriesVo | null
   watch(
     () => [
       state.title,
+      state.serialNumber,
       state.description,
       state.languageId,
       state.countryId,
@@ -147,6 +162,7 @@ export function useVideoSeriesForm(target: MaybeRefOrGetter<VideoSeriesVo | null
     if (submitting.value) return null;
 
     const title = state.title.trim();
+    const serialNumber = state.serialNumber.trim();
     const description = state.description.trim();
     const languageId = state.languageId === NO_SERIES_LANGUAGE_VALUE ? '' : state.languageId.trim();
     const countryId = state.countryId === NO_SERIES_COUNTRY_VALUE ? '' : state.countryId.trim();
@@ -164,7 +180,7 @@ export function useVideoSeriesForm(target: MaybeRefOrGetter<VideoSeriesVo | null
       new Set(state.actressIds.map((id) => id.trim()).filter((id) => Boolean(id))),
     );
 
-    if (!title || !languageId || !countryId) return null;
+    if (!title || !serialNumber || !languageId || !countryId) return null;
     if (coverError.value) return null;
 
     const file = coverFile.value;
@@ -190,6 +206,7 @@ export function useVideoSeriesForm(target: MaybeRefOrGetter<VideoSeriesVo | null
         const payload: UpdateVideoSeriesDto = {
           id: current.id,
           title,
+          serialNumber,
           description,
           languageId,
           countryId,
@@ -213,6 +230,7 @@ export function useVideoSeriesForm(target: MaybeRefOrGetter<VideoSeriesVo | null
 
       const payload: CreateVideoSeriesDto = {
         title,
+        serialNumber,
         coverFile: file,
         languageId,
         countryId,

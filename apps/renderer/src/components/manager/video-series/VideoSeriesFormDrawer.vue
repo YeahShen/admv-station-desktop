@@ -93,6 +93,8 @@ watch(
   (isOpen) => {
     if (!isOpen) return;
 
+    // 每次打开都重新拉取语言、国家、分类与演员，避免其它管理页刚改过的选项仍是旧数据。
+    emit('retryOptions');
     resetForm();
     if (!target) {
       if (initialTitle) state.title = initialTitle;
@@ -188,6 +190,7 @@ async function handleSubmit(): Promise<void> {
           <div class="video-series-form__section-body">
             <VideoSeriesBasicFields
               v-model:title="state.title"
+              v-model:serial-number="state.serialNumber"
               v-model:description="state.description"
               v-model:language-id="state.languageId"
               v-model:country-id="state.countryId"

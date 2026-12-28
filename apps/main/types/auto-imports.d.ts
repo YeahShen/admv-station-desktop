@@ -80,6 +80,7 @@ declare global {
   const serve: typeof import('../src/service/server/send/serve').serve
   const setAppConfig: typeof import('../src/service/app-config/index').setAppConfig
   const setClientId: typeof import('../src/service/identity').setClientId
+  const setFloatWindowVisible: typeof import('../src/window/float-window').setFloatWindowVisible
   const setVideoPoster: typeof import('../src/utils/video-poster').setVideoPoster
   const setupSingleInstance: typeof import('../src/service/singleInstance').setupSingleInstance
   const storePositions: typeof import('../src/window/float-window').storePositions

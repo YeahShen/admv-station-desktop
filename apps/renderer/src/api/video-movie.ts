@@ -81,6 +81,7 @@ function appendIdArray(form: FormData, key: string, values: string[]): void {
 
 function appendCreateFields(form: FormData, payload: CreateVideoMovieDto): void {
   form.append('title', payload.title);
+  form.append('serialNumber', payload.serialNumber);
   if (payload.description) form.append('description', payload.description);
   form.append('coverFile', payload.coverFile, payload.coverFile.name);
   form.append('languageId', payload.languageId);
@@ -96,6 +97,7 @@ function appendCreateFields(form: FormData, payload: CreateVideoMovieDto): void 
 function appendUpdateFields(form: FormData, payload: UpdateVideoMovieDto): void {
   form.append('id', payload.id);
   if (payload.title !== undefined) form.append('title', payload.title);
+  if (payload.serialNumber !== undefined) form.append('serialNumber', payload.serialNumber);
   if (payload.description !== undefined) form.append('description', payload.description);
   if (payload.coverFile) form.append('coverFile', payload.coverFile, payload.coverFile.name);
   if (payload.languageId !== undefined) form.append('languageId', payload.languageId);

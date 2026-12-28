@@ -76,6 +76,7 @@ export interface VideoMovieQueryDto {
 
 export interface CreateVideoMovieDto {
   title: string;
+  serialNumber: string;
   description?: string;
   coverFile: File;
   languageId: string;
@@ -91,6 +92,7 @@ export interface CreateVideoMovieDto {
 export interface UpdateVideoMovieDto {
   id: string;
   title?: string;
+  serialNumber?: string;
   description?: string;
   coverFile?: File;
   languageId?: string;

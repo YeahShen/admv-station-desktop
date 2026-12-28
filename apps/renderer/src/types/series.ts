@@ -75,6 +75,7 @@ export interface VideoSeriesQueryDto {
 
 export interface CreateVideoSeriesDto {
   title: string;
+  serialNumber: string;
   description?: string;
   coverFile: File;
   languageId: string;
@@ -90,6 +91,7 @@ export interface CreateVideoSeriesDto {
 export interface UpdateVideoSeriesDto {
   id: string;
   title?: string;
+  serialNumber?: string;
   description?: string;
   coverFile?: File;
   languageId?: string;
