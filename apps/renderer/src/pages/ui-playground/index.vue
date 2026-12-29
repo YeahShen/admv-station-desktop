@@ -29,21 +29,8 @@ async function onSubmit(event: FormSubmitEvent<Schema>) {
 <template>
   <div class="w-full h-full px-4 py-4">
     <UForm :schema="schema" :state="state" class="space-y-4" @submit="onSubmit">
-      <UFormField
-        label="Email"
-        name="email"
-        :ui="{
-          // error: 'mt-0 absolute',
-          // root: 'xxxx',
-        }"
-      >
+      <UFormField label="Email" name="email">
         <UInput v-model="state.email" />
-
-        <template #error="{ error }">
-          <Transition name="slide-up">
-            <div v-if="!!error" class="w-full h-5">{{ error }}</div>
-          </Transition>
-        </template>
       </UFormField>
 
       <UFormField label="Password" name="password">
@@ -54,19 +41,3 @@ async function onSubmit(event: FormSubmitEvent<Schema>) {
     </UForm>
   </div>
 </template>
-
-<style lang="scss">
-.slide-up-enter-active,
-.slide-up-leave-active {
-  transition: all 0.25s ease-out;
-}
-
-.slide-up-enter-from {
-  opacity: 0;
-  transform: translateY(-10px);
-}
-
-.slide-up-leave-to {
-  opacity: 0;
-}
-</style>

@@ -7,3 +7,5 @@ allowBuilds:
   esbuild: true
   koffi: true
   vue-demi: true
+patchedDependencies:
+  '@nuxt/ui@4.13.3': patches/@nuxt__ui@4.13.3.patch
