@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import * as v from 'valibot';
 import type { FormSubmitEvent } from '@nuxt/ui';
+import type { form } from '#build/ui';
 
 definePageMeta({
   layout: 'empty',
@@ -32,13 +33,16 @@ async function onSubmit(event: FormSubmitEvent<Schema>) {
         label="Email"
         name="email"
         :ui="{
-          error: '',
+          // error: 'mt-0 absolute',
+          // root: 'xxxx',
         }"
       >
         <UInput v-model="state.email" />
 
-        <template #error>
-          <div class="w-full h-1 bg-"></div>
+        <template #error="{ error }">
+          <Transition name="slide-up">
+            <div v-if="!!error" class="w-full h-5">{{ error }}</div>
+          </Transition>
         </template>
       </UFormField>
 
@@ -51,4 +55,18 @@ async function onSubmit(event: FormSubmitEvent<Schema>) {
   </div>
 </template>
 
-<style lang="sass"></style>
+<style lang="scss">
+.slide-up-enter-active,
+.slide-up-leave-active {
+  transition: all 0.25s ease-out;
+}
+
+.slide-up-enter-from {
+  opacity: 0;
+  transform: translateY(-10px);
+}
+
+.slide-up-leave-to {
+  opacity: 0;
+}
+</style>
