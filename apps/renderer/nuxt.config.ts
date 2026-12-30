@@ -36,6 +36,10 @@ export default defineNuxtConfig({
     pageTransition: { name: 'page', mode: 'out-in' },
   },
 
+  imports: {
+    dirs: ['apis', 'types'],
+  },
+
   runtimeConfig: {
     baseURL: process.env.ADMV_BASE_URL,
     public: {

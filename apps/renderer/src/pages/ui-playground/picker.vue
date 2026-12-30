@@ -7,7 +7,7 @@ definePageMeta({
 });
 
 const cover = ref<CoverValue>(null);
-const video = ref<VideoValue>(null);
+const video = ref<VideoValue>('');
 </script>
 
 <template>

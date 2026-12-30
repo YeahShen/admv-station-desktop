@@ -12,6 +12,8 @@ const props = defineProps<{
   disabled?: boolean;
   /** 封面预览的宽高比，对应 CSS aspect-ratio；如 16 / 9、'4 / 3'、1，默认 16 / 9。 */
   aspectRatio?: number | string;
+  /** 卡片背景色，支持任意 CSS 颜色值。 */
+  backgroundColor?: string;
 }>();
 
 /** 已保存的封面传 URL，新选的本地图片传 File，清空后为 null。 */
@@ -180,7 +182,7 @@ function acceptFile(file: File): void {
     @dragleave="handleDragLeave"
     @drop="handleDrop"
   >
-    <div class="cover-picker__panel">
+    <div class="cover-picker__panel" :style="{ backgroundColor }">
       <label v-if="label" class="cover-picker__label" :for="controlId">{{ label }}</label>
 
       <button
@@ -271,18 +273,13 @@ function acceptFile(file: File): void {
   width: 100%;
   min-width: 0;
   padding: 14px;
-  border: 1px solid color-mix(in srgb, var(--ui-primary) 22%, var(--ui-border));
+  border: 1px solid var(--ui-border);
   border-radius: 16px;
-  background: linear-gradient(
-    160deg,
-    color-mix(in srgb, var(--ui-primary) 11%, var(--ui-bg)) 0%,
-    color-mix(in srgb, var(--ui-primary) 4%, var(--ui-bg)) 46%,
-    var(--ui-bg) 100%
-  );
+  background-color: var(--ui-bg);
   transition: border-color 140ms ease;
 
   &:focus-within {
-    border-color: color-mix(in srgb, var(--ui-primary) 55%, var(--ui-border));
+    border-color: var(--ui-border-accented);
   }
 }
 
@@ -317,10 +314,9 @@ function acceptFile(file: File): void {
   margin: 0;
   padding: 0;
   overflow: hidden;
-  border: 1px solid color-mix(in srgb, var(--ui-primary) 22%, var(--ui-border));
+  border: 1px solid var(--ui-border);
   border-radius: 12px;
-  background-color: var(--ui-bg);
-  color: color-mix(in srgb, var(--ui-primary) 52%, var(--ui-text-highlighted));
+  color: var(--ui-text-toned);
   font-family: inherit;
   transition:
     border-color 140ms ease,
@@ -332,8 +328,8 @@ function acceptFile(file: File): void {
   cursor: zoom-in;
 
   &:hover:not(:disabled) {
-    border-color: color-mix(in srgb, var(--ui-primary) 55%, var(--ui-border));
-    box-shadow: 0 0 0 2px color-mix(in srgb, var(--ui-primary) 20%, transparent);
+    border-color: var(--ui-border-accented);
+    box-shadow: 0 0 0 2px color-mix(in srgb, var(--ui-text) 10%, transparent);
   }
 
   &:focus-visible {
@@ -349,8 +345,6 @@ function acceptFile(file: File): void {
 .cover-picker__empty {
   gap: 5px;
   border-style: dashed;
-  background-color: color-mix(in srgb, var(--ui-bg) 66%, transparent);
-  color: color-mix(in srgb, var(--ui-primary) 50%, var(--ui-text-highlighted));
 }
 
 .cover-picker__empty-label {

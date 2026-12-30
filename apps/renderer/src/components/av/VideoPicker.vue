@@ -9,10 +9,12 @@ const props = defineProps<{
   id?: string;
   name?: string;
   disabled?: boolean;
+  /** 卡片背景色，支持任意 CSS 颜色值。 */
+  backgroundColor?: string;
 }>();
 
-/** 选中的本地视频文件，清空后为 null。 */
-const video = defineModel<VideoValue>({ default: null });
+/** 选中的视频文件绝对路径，未选择时为空字符串。 */
+const video = defineModel<VideoValue>({ default: '' });
 
 const {
   id: fieldId,
@@ -32,8 +34,8 @@ const errorId = useId();
 const errorMessage = ref('');
 const fileInput = useTemplateRef<HTMLInputElement>('fileInput');
 
-const fileName = computed(() => (video.value instanceof File ? video.value.name : ''));
-const hasFile = computed(() => video.value instanceof File);
+const fileName = computed(() => (video.value ? (video.value.split(/[\\/]/).pop() ?? '') : ''));
+const hasFile = computed(() => Boolean(video.value));
 const chooseLabel = computed(() => (hasFile.value ? '更换视频' : '选择视频'));
 
 const controlAria = computed(() => {
@@ -127,8 +129,14 @@ function acceptFile(file: File): void {
     return;
   }
 
+  const path = window.electronAPI.getPathForFile(file);
+  if (!path) {
+    errorMessage.value = '无法获取视频文件路径';
+    return;
+  }
+
   errorMessage.value = '';
-  applyVideo(file);
+  applyVideo(path);
 }
 </script>
 
@@ -141,7 +149,7 @@ function acceptFile(file: File): void {
     @dragleave="handleDragLeave"
     @drop="handleDrop"
   >
-    <div class="video-picker__card">
+    <div class="video-picker__card" :style="{ backgroundColor }">
       <label v-if="label" class="video-picker__label" :for="controlId">
         <span>{{ label }}</span>
         <template v-if="required">
@@ -209,18 +217,13 @@ function acceptFile(file: File): void {
   width: 100%;
   min-width: 0;
   padding: 14px;
-  border: 1px solid color-mix(in srgb, var(--ui-primary) 22%, var(--ui-border));
+  border: 1px solid var(--ui-border);
   border-radius: 16px;
-  background: linear-gradient(
-    160deg,
-    color-mix(in srgb, var(--ui-primary) 11%, var(--ui-bg)) 0%,
-    color-mix(in srgb, var(--ui-primary) 4%, var(--ui-bg)) 46%,
-    var(--ui-bg) 100%
-  );
+  background-color: var(--ui-bg);
   transition: border-color 140ms ease;
 
   &:focus-within {
-    border-color: color-mix(in srgb, var(--ui-primary) 55%, var(--ui-border));
+    border-color: var(--ui-border-accented);
   }
 }
 
@@ -254,16 +257,12 @@ function acceptFile(file: File): void {
   gap: 10px;
   min-width: 0;
   padding: 10px;
-  border: 1px solid color-mix(in srgb, var(--ui-primary) 20%, var(--ui-border));
+  border: 1px solid var(--ui-border);
   border-radius: 12px;
-  background-color: color-mix(in srgb, var(--ui-bg) 62%, transparent);
-  transition:
-    border-color 140ms ease,
-    background-color 140ms ease;
+  transition: border-color 140ms ease;
 
   &.has-file {
-    border-color: color-mix(in srgb, var(--ui-primary) 34%, var(--ui-border));
-    background-color: color-mix(in srgb, var(--ui-bg) 90%, transparent);
+    border-color: var(--ui-border-accented);
   }
 
   &.has-error {
@@ -278,9 +277,9 @@ function acceptFile(file: File): void {
   width: 36px;
   height: 36px;
   border-radius: 10px;
-  background-color: color-mix(in srgb, var(--ui-primary) 14%, transparent);
-  color: color-mix(in srgb, var(--ui-primary) 50%, var(--ui-text-highlighted));
-  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--ui-primary) 22%, transparent);
+  background-color: color-mix(in srgb, var(--ui-text) 8%, transparent);
+  color: var(--ui-text-toned);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--ui-text) 12%, transparent);
 }
 
 .video-picker__text {

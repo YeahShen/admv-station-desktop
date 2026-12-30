@@ -1,5 +1,5 @@
-/** 视频文件表单值：选中的本地文件，清空后为 null。 */
-export type VideoValue = File | null;
+/** 视频文件表单值：视频文件的绝对路径，未选择时为空字符串。 */
+export type VideoValue = string;
 
 export const VIDEO_ACCEPT =
   'video/*,.mp4,.mkv,.mov,.avi,.wmv,.flv,.webm,.m4v,.mpeg,.mpg,.ts,.m2ts,.3gp';
