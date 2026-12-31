@@ -4,7 +4,10 @@ import type { PageQuery } from './pager';
 import type { VideoMovie } from './video';
 import type { VideoMosaicType, VideoPublisher, VideoTag } from './videoAddition';
 
-type MovieSaveFields = Pick<VideoMovie, 'title' | 'description' | 'rating' | 'releaseAt'>;
+type MovieSaveFields = Pick<
+  VideoMovie,
+  'title' | 'serialNumber' | 'description' | 'rating' | 'releaseAt'
+>;
 
 export type MovieVo = Omit<
   VideoMovie,
@@ -28,8 +31,8 @@ export type MovieQueryDto = PageQuery &
     publisherId?: string;
   };
 
-export type CreateMovieDto = Required<Pick<MovieSaveFields, 'title'>> &
-  Omit<MovieSaveFields, 'title'> & {
+export type CreateMovieDto = Required<Pick<MovieSaveFields, 'title' | 'serialNumber'>> &
+  Omit<MovieSaveFields, 'title' | 'serialNumber'> & {
     coverFile: File | Blob;
     languageId: string;
     countryId: string;

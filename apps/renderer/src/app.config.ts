@@ -1,7 +1,7 @@
 export default defineAppConfig({
   ui: {
     form: {
-      base: 'space-y-5!',
+      base: 'space-y-6!',
     },
     formField: {
       slots: {

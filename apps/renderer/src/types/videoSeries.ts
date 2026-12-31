@@ -4,7 +4,7 @@ import type { PageQuery } from './pager';
 import type { VideoSeries, VideoSeriesEpisode } from './video';
 import type { VideoMosaicType, VideoPublisher, VideoTag } from './videoAddition';
 
-type SeriesSaveFields = Pick<VideoSeries, 'title' | 'description' | 'rating'>;
+type SeriesSaveFields = Pick<VideoSeries, 'title' | 'serialNumber' | 'description' | 'rating'>;
 
 export type SeriesVo = Omit<
   VideoSeries,
@@ -33,8 +33,8 @@ export type SeriesQueryDto = PageQuery & {
   publisherId?: string;
 };
 
-export type CreateSeriesDto = Required<Pick<SeriesSaveFields, 'title'>> &
-  Omit<SeriesSaveFields, 'title'> & {
+export type CreateSeriesDto = Required<Pick<SeriesSaveFields, 'title' | 'serialNumber'>> &
+  Omit<SeriesSaveFields, 'title' | 'serialNumber'> & {
     coverFile: File | Blob;
     languageId: string;
     countryId: string;

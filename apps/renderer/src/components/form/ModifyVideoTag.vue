@@ -57,15 +57,16 @@ const drawerUi = {
   content: 'w-[440px] max-w-[calc(100vw-2rem)]',
   container: 'h-full w-full gap-0 overflow-hidden p-0',
   header: 'shrink-0 border-b border-default px-6 py-4',
-  title: 'text-[15px] font-semibold',
+  // 默认 h2 的 margin-bottom 会把标题顶偏，清掉后才能和右侧关闭按钮垂直居中对齐。
+  title: 'm-0 text-[15px] font-semibold',
   body: 'min-h-0 flex-1 overflow-y-auto px-6 py-5',
   footer: 'shrink-0 flex-row items-center justify-end gap-2 border-t border-default px-6 py-4',
 };
 
 const fieldUi = {
-  label: 'text-[13px] font-medium text-muted',
-  container: 'mt-2',
-  error: 'relative start-auto top-auto mt-1 text-[12px] leading-[18px] whitespace-normal',
+  // label: 'text-[13px] font-medium text-muted',
+  // container: 'mt-2',
+  // error: 'relative start-auto top-auto mt-1 text-[12px] leading-[18px] whitespace-normal',
 };
 
 const inputUi = {
@@ -240,10 +241,10 @@ async function handleSubmit(): Promise<void> {
 </script>
 
 <template>
+  <!-- 不要加 no-body-styles：当前 Nuxt UI 的该模式会让抽屉内容 pointer-events: none，点击穿透到遮罩即关闭。 -->
   <UDrawer
     v-model:open="open"
     direction="right"
-    no-body-styles
     :title="drawerTitle"
     :handle="false"
     :handle-only="true"

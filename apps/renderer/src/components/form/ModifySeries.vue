@@ -1,4 +1,8 @@
-<script setup lang="ts"></script>
+<script setup lang="ts">
+const open = defineModel<boolean>('open', {
+  default: false,
+});
+</script>
 
 <template>
   <div></div>

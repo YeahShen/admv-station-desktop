@@ -1,4 +1,4 @@
-export type VideoStatus = 'normal' | 'delete' | 'conversion' | 'uploading';
+import type { VideoStatus } from './entity';
 
 /** 视频基础类型，包含各视频类型共有的字段 */
 export type VideoBase = {
@@ -67,11 +67,6 @@ export type VideoMediaAsset = {
   isPrimary?: boolean;
   status?: string;
   createdAt?: string;
-};
-
-export type VideoMosaicType = {
-  id?: string;
-  title?: string;
 };
 
 export type VideoResolutionAsset = {

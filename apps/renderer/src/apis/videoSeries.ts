@@ -49,6 +49,7 @@ export function fetchVideoSeriesDetail(id: string): Promise<SeriesVo> {
 export function createVideoSeries(payload: CreateSeriesDto): Promise<number> {
   const body = new FormData();
   body.append('title', payload.title);
+  body.append('serialNumber', payload.serialNumber);
   if (payload.description !== undefined) body.append('description', payload.description);
   body.append('coverFile', payload.coverFile);
   body.append('languageId', payload.languageId);
@@ -78,6 +79,7 @@ export function updateVideoSeries(payload: UpdateSeriesDto): Promise<SeriesVo> {
   const body = new FormData();
   body.append('id', payload.id);
   if (payload.title !== undefined) body.append('title', payload.title);
+  if (payload.serialNumber !== undefined) body.append('serialNumber', payload.serialNumber);
   if (payload.description !== undefined) body.append('description', payload.description);
   if (payload.coverFile !== undefined) body.append('coverFile', payload.coverFile);
   if (payload.languageId !== undefined) body.append('languageId', payload.languageId);
