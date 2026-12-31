@@ -1,4 +1,4 @@
-import { app } from 'electron';
+import { app, protocol } from 'electron';
 import log from 'electron-log';
 import { enableCompileCache } from 'node:module';
 import { v4 } from 'uuid';
@@ -7,6 +7,7 @@ import { registerVideoMovieHandler } from './service/ipc-handler/video-movie';
 import { registerVideoSeriesHandler } from './service/ipc-handler/video-series';
 import { registerVideoVlogHandler } from './service/ipc-handler/video-vlog';
 import { UploadManager } from './service/upload/manager';
+import { registerMediaProtocol } from './service/mediaProtocol';
 
 app.commandLine.appendSwitch('--no-proxy-server');
 app.commandLine.appendSwitch('enable-experimental-web-platform-features');
@@ -18,6 +19,20 @@ process.env['ELECTRON_DISABLE_SECURITY_WARNINGS'] = 'true';
 enableCompileCache();
 
 applyUserDataDir();
+
+protocol.registerSchemesAsPrivileged([
+  {
+    scheme: 'media',
+    privileges: {
+      standard: true, // 让 URL 解析正常
+      secure: true, // 视为安全上下文
+      supportFetchAPI: true,
+      stream: true, // 支持流式响应（video 必需）
+      corsEnabled: true, // 允许 CORS
+      bypassCSP: true,
+    },
+  },
+]);
 
 const gotTheLock = setupSingleInstance();
 
@@ -58,6 +73,8 @@ app.whenReady().then(async () => {
   registerVideoMovieHandler();
   registerVideoSeriesHandler();
   registerVideoVlogHandler();
+
+  registerMediaProtocol();
 
   if (app.isPackaged) {
     initAppServer();

@@ -14,10 +14,16 @@ const props = defineProps<{
   aspectRatio?: number | string;
   /** 卡片背景色，支持任意 CSS 颜色值。 */
   backgroundColor?: string;
+  /** 媒体名称，用于按钮、空态与无障碍文案，默认“封面”。 */
+  mediaName?: string;
+  /** 紧凑横向布局：左侧缩略预览，右侧操作与提示；放进 UFormField 时使用。 */
+  compact?: boolean;
 }>();
 
 /** 已保存的封面传 URL，新选的本地图片传 File，清空后为 null。 */
 const cover = defineModel<CoverValue>({ default: null });
+
+const mediaName = computed(() => props.mediaName?.trim() || '封面');
 
 const {
   id: fieldId,
@@ -78,7 +84,9 @@ watch(
   { flush: 'sync' },
 );
 
-const chooseLabel = computed(() => (previewSrc.value ? '更换封面' : '选择封面'));
+const chooseLabel = computed(() =>
+  previewSrc.value ? `更换${mediaName.value}` : `选择${mediaName.value}`,
+);
 
 const controlAria = computed(() => {
   const describedBy = [
@@ -163,7 +171,7 @@ function applyCover(next: CoverValue): void {
 }
 
 function acceptFile(file: File): void {
-  const message = validateCoverFile(file);
+  const message = validateCoverFile(file, mediaName.value);
   if (message) {
     errorMessage.value = message;
     return;
@@ -176,7 +184,12 @@ function acceptFile(file: File): void {
 <template>
   <div
     class="cover-picker"
-    :class="{ 'is-dragging': isDragging, 'is-disabled': isDisabled, 'is-invalid': hasError }"
+    :class="{
+      'cover-picker--compact': compact,
+      'is-dragging': isDragging,
+      'is-disabled': isDisabled,
+      'is-invalid': hasError,
+    }"
     @dragenter="handleDragEnter"
     @dragover="handleDragOver"
     @dragleave="handleDragLeave"
@@ -190,7 +203,7 @@ function acceptFile(file: File): void {
         type="button"
         class="cover-picker__preview"
         :style="previewStyle"
-        aria-label="预览封面"
+        :aria-label="`预览${mediaName}`"
         :disabled="isDisabled || imageStatus === 'error'"
         @click="previewOpen = true"
       >
@@ -207,21 +220,21 @@ function acceptFile(file: File): void {
         />
         <span v-if="imageStatus === 'loading'" class="cover-picker__loading" role="status">
           <span class="cover-picker__spinner" aria-hidden="true" />
-          正在加载封面
+          正在加载{{ mediaName }}
         </span>
         <span v-else-if="imageStatus === 'error'" class="cover-picker__image-error" role="alert">
           <NuxtIcon name="solar:gallery-remove-outline" :size="22" aria-hidden="true" />
-          封面加载失败
+          {{ mediaName }}加载失败
         </span>
         <span v-else class="cover-picker__preview-chip" aria-hidden="true">
           <NuxtIcon name="solar:magnifier-outline" :size="13" />
-          预览封面
+          预览{{ mediaName }}
         </span>
       </button>
 
       <span v-else class="cover-picker__empty" :style="previewStyle" aria-hidden="true">
         <NuxtIcon name="solar:gallery-wide-outline" :size="30" aria-hidden="true" />
-        <span class="cover-picker__empty-label">尚无封面</span>
+        <span class="cover-picker__empty-label">尚无{{ mediaName }}</span>
       </span>
 
       <UButton
@@ -253,7 +266,12 @@ function acceptFile(file: File): void {
       aria-hidden="true"
       @change="handleFileChange"
     />
-    <ImagePreview v-if="previewSrc" v-model:open="previewOpen" :src="previewSrc" alt="封面预览" />
+    <ImagePreview
+      v-if="previewSrc"
+      v-model:open="previewOpen"
+      :src="previewSrc"
+      :alt="`${mediaName}预览`"
+    />
   </div>
 </template>
 
@@ -430,6 +448,42 @@ function acceptFile(file: File): void {
 
 .cover-picker__file {
   display: none;
+}
+
+.cover-picker--compact {
+  .cover-picker__panel {
+    display: grid;
+    grid-template-columns: 128px minmax(0, 1fr);
+    grid-template-rows: auto auto auto;
+    align-items: center;
+    column-gap: 12px;
+    row-gap: 6px;
+    padding: 10px;
+    border-radius: 12px;
+  }
+
+  .cover-picker__preview,
+  .cover-picker__empty {
+    grid-column: 1;
+    grid-row: 1 / span 3;
+  }
+
+  .cover-picker__choose {
+    grid-column: 2;
+    grid-row: 1;
+    justify-self: start;
+    width: auto;
+  }
+
+  .cover-picker__hint {
+    grid-column: 2;
+    grid-row: 2;
+  }
+
+  .cover-picker__error {
+    grid-column: 2;
+    grid-row: 3;
+  }
 }
 
 @keyframes cover-picker-spin {
