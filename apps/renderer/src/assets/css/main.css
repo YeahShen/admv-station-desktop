@@ -23,6 +23,10 @@
   --ui-scrollbar-muted: rgba(100, 100, 100, 0.1);
   --ui-scrollbar-toned: rgba(0, 0, 0, 0.45);
 
+  /* 数据表格卡片面：设计稿中卡片为纯白，而 Nuxt UI neutral 偏冷蓝，不能复用 --ui-bg-elevated。 */
+  --data-grid-surface: #fff;
+  --data-grid-chrome: #f6f7fb;
+
   /* 遮罩（UModal / UDrawer 打开时压住整窗的那层）。
      Nuxt UI 默认是 bg-elevated/75，而 --ui-bg-elevated 取 neutral-100/800；
      Nuxt UI 的 neutral 是 slate（冷蓝），亮色下会得到「75% 的浅蓝白」——
@@ -37,6 +41,8 @@
   --ui-bg: #0e0e11;
   --ui-scrollbar-muted: rgba(150, 150, 150, 0.1);
   --ui-scrollbar-toned: rgba(255, 255, 255, 0.45);
+  --data-grid-surface: #1e1e21;
+  --data-grid-chrome: #18181b;
 
   /* 暗色不把工作区继续压黑：抽屉底色 #0e0e11 比外壳 #18181b 还深，
      遮罩再往下压，抽屉就会和背景连成一片，只剩一条 1px 描边能看。
